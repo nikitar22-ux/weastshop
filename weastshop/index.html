@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Weastshop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#eee;font:15px/1.4 system-ui,sans-serif;padding:0 14px 90px}
+header{text-align:center;padding:22px 0 14px;font:700 28px/1 Georgia,serif;letter-spacing:.3em;text-transform:uppercase}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:4px;background:#1a1a1a;color:#eee;padding:10px 16px}
+button.on,.main{background:#eee;color:#000;font-weight:600}
+button:disabled{opacity:.4}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{cursor:pointer}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border:1px solid #222}
+.card h3{font-size:13px;text-transform:uppercase;margin-top:6px}
+.muted{color:#888;font-size:13px}
+#bar{position:fixed;left:14px;right:14px;bottom:14px}
+#bar button,.full{width:100%;margin-top:10px}
+dialog{width:100%;max-width:100%;height:100%;max-height:100%;border:0;background:#000;color:#eee;padding:14px;overflow:auto}
+dialog img{width:100%;max-height:60vh;object-fit:contain}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #222}
+input{width:100%;font:inherit;background:#111;color:#eee;border:1px solid #333;border-radius:4px;padding:11px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Weastshop</header>
+<nav id="cats"></nav>
+<main id="grid"></main>
+<div id="bar" hidden><button class="main" id="openCart"></button></div>
+<dialog id="dlg"></dialog>
+<script>
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const $ = s => document.querySelector(s), dlg = $('#dlg');
+let items = [], cat = 'Все', cart = [];
+const price = p => p.price == null ? 'Ціна за запитом' : p.price + ' грн';
+function render(){
+  $('#cats').innerHTML = ['Все', ...new Set(items.map(p=>p.cat))].map(c=>`<button class="${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  $('#grid').innerHTML = items.filter(p=>cat==='Все'||p.cat===cat).map(p=>`<article class="card" data-id="${p.id}"><img src="${p.img}" alt="${p.title}"><h3>${p.title}</h3><div class="muted">${price(p)}</div></article>`).join('');
+  $('#bar').hidden = !cart.length;
+  $('#openCart').textContent = `Кошик · ${cart.length}`;
+}
+function product(p){
+  const has = cart.includes(p.id);
+  dlg.innerHTML = `<button data-close>← Назад</button><img src="${p.img}" alt=""><h2>${p.title}</h2><p class="muted">Розмір: ${p.size}</p><p>${p.desc}</p><p><b>${price(p)}</b></p><button class="main full" data-add="${p.id}" ${has?'disabled':''}>${has?'Вже в кошику':'Додати в кошик'}</button>`;
+  dlg.open || dlg.showModal();
+}
+function showCart(){
+  const list = items.filter(p=>cart.includes(p.id));
+  dlg.innerHTML = `<button data-close>← Назад</button><h2>Кошик</h2>` + list.map(p=>`<div class="row"><span>${p.title}<br><span class="muted">${price(p)}</span></span><button data-del="${p.id}">✕</button></div>`).join('') +
+  (list.length ? `<form id="f"><input name="name" placeholder="Ім'я та прізвище" required maxlength="80"><input name="phone" type="tel" placeholder="Телефон" required maxlength="20"><input name="address" placeholder="Місто, відділення Нової пошти" required maxlength="150"><button class="main full">Оформити замовлення</button><p id="msg" class="muted"></p></form>` : '<p class="muted">Порожньо</p>');
+  dlg.open || dlg.showModal();
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-cat],[data-id],[data-add],[data-del],[data-close],#openCart');
+  if(!t) return;
+  const d = t.dataset;
+  if(d.cat){cat=d.cat;render()}
+  else if(d.id) product(items.find(p=>p.id===d.id));
+  else if(d.add){cart.push(d.add);dlg.close();render()}
+  else if(d.del){cart=cart.filter(i=>i!==d.del);render();showCart()}
+  else if('close' in d) dlg.close();
+  else showCart();
+});
+dlg.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('.main'), msg = $('#msg');
+  btn.disabled = true; msg.textContent = 'Надсилаємо…';
+  try{
+    const r = await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?.initData||'',ids:cart,...Object.fromEntries(new FormData(e.target))})});
+    if(!r.ok) throw 0;
+    cart=[];render();
+    dlg.innerHTML='<h2>Дякуємо!</h2><p>Замовлення прийнято, ми напишемо вам.</p><button class="main full" data-close>Добре</button>';
+  }catch{btn.disabled=false;msg.textContent='Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.'}
+});
+fetch('/products.json').then(r=>r.json()).then(d=>{items=d;render()});
+</script>
+</body>
+</html>
