@@ -1,6 +1,6 @@
 [
- {"id":"levis506","title":"Levi's 506","cat":"Джинси","size":"уточнюється","price":null,"img":"/img/levis-506.jpg","desc":"Темно-синій деним, прямий крій."},
- {"id":"wrangler","title":"Wrangler washed","cat":"Джинси","size":"уточнюється","price":null,"img":"/img/wrangler.jpg","desc":"Світла варка, потертості, розрив на нозі, рваний низ."},
- {"id":"ripped","title":"Ripped flare jeans","cat":"Джинси","size":"уточнюється","price":null,"img":"/img/ripped.jpg","desc":"Кльош, розриви на колінах."},
- {"id":"wejacket","title":"WE denim jacket","cat":"Куртки","size":"M","price":null,"img":"/img/we-jacket.jpg","desc":"Темна куртка на блискавці з накладними кишенями."}
+ {"id":"item1","title":"?","cat":"jeans","size":"?","priceUah":null,"priceUsd":null,"img":null,"desc":"?"},
+ {"id":"item2","title":"?","cat":"jeans","size":"?","priceUah":null,"priceUsd":null,"img":null,"desc":"?"},
+ {"id":"item3","title":"?","cat":"jackets","size":"?","priceUah":null,"priceUsd":null,"img":null,"desc":"?"},
+ {"id":"item4","title":"?","cat":"jackets","size":"?","priceUah":null,"priceUsd":null,"img":null,"desc":"?"}
 ]
