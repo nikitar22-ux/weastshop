@@ -25,24 +25,101 @@ dialog img{width:100%;max-height:60vh;object-fit:contain}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #222}
 input{width:100%;font:inherit;background:#111;color:#eee;border:1px solid #333;border-radius:4px;padding:11px;margin-top:8px}
 [hidden]{display:none!important}
+body{padding-bottom:150px;transition:background .2s}
+.light{background:#f4f4f4;color:#111}
+.light button:not(.on):not(.main){background:#e4e4e4;color:#111}
+.light button.on,.light .main{background:#111;color:#fff}
+.light dialog{background:#f4f4f4;color:#111}
+.light input{background:#fff;color:#111;border-color:#ccc}
+.light #tabs{background:#fff;border-color:#ddd}
+.light #tabs button{background:none!important;color:#888!important}
+.light #tabs button.on{color:#111!important}
+.hero{position:relative;margin:0 -14px 14px;height:240px;background:url(/img/banner.jpg) center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000d)}
+.logo{position:absolute;z-index:1;top:14px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;border:2px solid #fff}
+.hero button{position:absolute;z-index:1;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:30px;padding:13px 26px;background:#fff!important;color:#000!important;font-weight:700;text-transform:uppercase}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools .gap{flex:1}
+nav button{border-radius:30px;white-space:nowrap}
+h1{font:800 32px/1.1 Impact,"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:14px 0}
+#grid.one{grid-template-columns:1fr}
+.card{position:relative}
+.card img{background:#000;border-radius:10px}
+.heart{position:absolute;top:6px;right:6px;padding:4px 9px;border-radius:20px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;background:#141414;border-top:1px solid #262626;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+#tabs button{flex:1;background:none;color:#888;font-size:12px;padding:6px 0}
+#tabs button b{display:block;font-size:20px;line-height:1.2}
+#tabs button.on{color:#fff;background:none}
+#bar{bottom:72px}
+dialog{padding-bottom:30px}
+a{color:inherit}
 </style>
 </head>
 <body>
-<header>Weastshop</header>
-<nav id="cats"></nav>
-<main id="grid"></main>
+<section id="home">
+  <div class="hero"><img class="logo" src="/img/avatar.jpg" alt="Weastshop"><button id="toCat">Дивитись каталог →</button></div>
+</section>
+<section id="shop">
+  <h1 id="title">Новинки</h1>
+  <input id="q" type="search" placeholder="Пошук речей" hidden>
+  <div class="tools"><button id="sort">⇅ Сортування</button><span class="gap"></span><button data-view="1">▢</button><button data-view="2" class="on">▢▢</button></div>
+  <nav id="cats"></nav>
+  <main id="grid"></main>
+</section>
+<section id="page" hidden></section>
 <div id="bar" hidden><button class="main" id="openCart"></button></div>
+<div id="tabs">
+  <button data-tab="home" class="on"><b>⌂</b>Головна</button>
+  <button data-tab="catalog"><b>▦</b>Каталог</button>
+  <button data-tab="search"><b>⌕</b>Пошук</button>
+  <button data-tab="cart"><b>🛒</b>Кошик</button>
+  <button data-tab="profile"><b>☺</b>Профіль</button>
+</div>
 <dialog id="dlg"></dialog>
 <script>
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = s => document.querySelector(s), dlg = $('#dlg');
-let items = [], cat = 'Все', cart = [];
+const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } };
+const save = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} };
+let items = [], cat = 'Все', cart = load('cart',[]), fav = load('fav',[]), sort = 0, query = '', tab = 'home';
+document.body.classList.toggle('light', load('light',false));
 const price = p => p.price == null ? 'Ціна за запитом' : p.price + ' грн';
+function card(p){return `<article class="card" data-id="${p.id}"><img src="${p.img}" alt="${p.title}"><button class="heart" data-fav="${p.id}">${fav.includes(p.id)?'♥':'♡'}</button><h3>${p.title}</h3><div class="muted">${price(p)}</div></article>`}
 function render(){
+  save('cart',cart); save('fav',fav);
   $('#cats').innerHTML = ['Все', ...new Set(items.map(p=>p.cat))].map(c=>`<button class="${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
-  $('#grid').innerHTML = items.filter(p=>cat==='Все'||p.cat===cat).map(p=>`<article class="card" data-id="${p.id}"><img src="${p.img}" alt="${p.title}"><h3>${p.title}</h3><div class="muted">${price(p)}</div></article>`).join('');
-  $('#bar').hidden = !cart.length;
+  let list = items.filter(p=>(cat==='Все'||p.cat===cat) && p.title.toLowerCase().includes(query));
+  if(sort) list = [...list].sort((a,b)=>a.price==null?1:b.price==null?-1:(a.price-b.price)*(sort===1?1:-1));
+  $('#grid').innerHTML = list.map(card).join('') || '<p class="muted">Нічого не знайдено</p>';
+  $('#sort').textContent = ['⇅ Спочатку нові','⇅ Дешевші','⇅ Дорожчі'][sort];
+  $('#bar').hidden = !cart.length || tab==='profile' || tab==='cart';
   $('#openCart').textContent = `Кошик · ${cart.length}`;
+  if(tab==='profile') profile();
+  if(tab==='fav') favorites();
+}
+function go(t){
+  tab = t; dlg.open && dlg.close();
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const inShop = ['home','catalog','search'].includes(t);
+  $('#home').hidden = t!=='home'; $('#shop').hidden = !inShop; $('#page').hidden = inShop;
+  $('#q').hidden = t!=='search'; if(t!=='search'){query='';$('#q').value=''}
+  $('#title').textContent = {home:'Новинки',catalog:'Каталог',search:'Пошук'}[t] || '';
+  render(); scrollTo(0,0);
+}
+function profile(){
+  $('#page').innerHTML = `<h1>Профіль</h1>
+  <div class="row"><span>Темна тема</span><button id="theme">${document.body.classList.contains('light')?'Вимк':'Увімк'}</button></div>
+  <div class="row" data-page="orders"><span>Історія замовлень</span><span>›</span></div>
+  <div class="row" data-page="fav"><span>Обране</span><span>›</span></div>
+  <p style="margin-top:30px">Оплата і доставка: напишіть нам, <a href="https://t.me/weastshopp">@weastshopp</a></p>
+  <p class="muted" style="margin-top:20px;text-align:center">WEASTSHOP</p>`;
+}
+function favorites(){
+  $('#page').innerHTML = `<h1>Обране</h1><div id="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${items.filter(p=>fav.includes(p.id)).map(card).join('') || '<p class="muted">Поки порожньо</p>'}</div>`;
+}
+function history(){
+  const list = load('orders',[]);
+  $('#page').innerHTML = `<h1>Замовлення</h1>` + (list.map(o=>`<div class="row"><span>${o.titles.join(', ')}</span><span class="muted">${o.date}</span></div>`).join('') || '<p class="muted">Замовлень ще не було</p>');
 }
 function product(p){
   const has = cart.includes(p.id);
@@ -56,10 +133,17 @@ function showCart(){
   dlg.open || dlg.showModal();
 }
 document.addEventListener('click', e=>{
-  const t = e.target.closest('[data-cat],[data-id],[data-add],[data-del],[data-close],#openCart');
+  const t = e.target.closest('[data-fav],[data-tab],[data-page],[data-view],#theme,#sort,#toCat,[data-cat],[data-id],[data-add],[data-del],[data-close],#openCart');
   if(!t) return;
   const d = t.dataset;
-  if(d.cat){cat=d.cat;render()}
+  if(d.fav){fav=fav.includes(d.fav)?fav.filter(i=>i!==d.fav):[...fav,d.fav];render()}
+  else if(d.tab){d.tab==='cart'?showCart():go(d.tab)}
+  else if(d.page){tab=d.page;d.page==='fav'?favorites():history()}
+  else if(d.view){$('#grid').classList.toggle('one',d.view==='1');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b===t))}
+  else if(t.id==='theme'){save('light',document.body.classList.toggle('light'));profile()}
+  else if(t.id==='sort'){sort=(sort+1)%3;render()}
+  else if(t.id==='toCat') go('catalog');
+  else if(d.cat){cat=d.cat;render()}
   else if(d.id) product(items.find(p=>p.id===d.id));
   else if(d.add){cart.push(d.add);dlg.close();render()}
   else if(d.del){cart=cart.filter(i=>i!==d.del);render();showCart()}
@@ -73,11 +157,13 @@ dlg.addEventListener('submit', async e=>{
   try{
     const r = await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?.initData||'',ids:cart,...Object.fromEntries(new FormData(e.target))})});
     if(!r.ok) throw 0;
+    save('orders',[{titles:items.filter(p=>cart.includes(p.id)).map(p=>p.title),date:new Date().toLocaleDateString('uk')},...load('orders',[])]);
     cart=[];render();
     dlg.innerHTML='<h2>Дякуємо!</h2><p>Замовлення прийнято, ми напишемо вам.</p><button class="main full" data-close>Добре</button>';
   }catch{btn.disabled=false;msg.textContent='Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.'}
 });
-fetch('/products.json').then(r=>r.json()).then(d=>{items=d;render()});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
+fetch('/products.json').then(r=>r.json()).then(d=>{items=d;cart=cart.filter(i=>d.some(p=>p.id===i));render()});
 </script>
 </body>
 </html>
