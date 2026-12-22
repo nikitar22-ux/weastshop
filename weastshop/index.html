@@ -26,8 +26,13 @@ h1{font-size:32px;margin:18px 0 12px;letter-spacing:.02em}
 .hero>*:not(.bg){position:absolute;z-index:1}
 .logo{top:30px;left:calc(50% - 38px);width:76px;height:76px;border-radius:50%;border:2px solid #fff;animation:float 4s ease-in-out infinite}
 .hero button{bottom:22px;left:50%;translate:-50% 0;white-space:nowrap;background:#fff;color:#000;border:0;padding:12px 26px;letter-spacing:.08em}
-.langs{display:flex;gap:4px;justify-content:center;padding:10px 0}
-.langs button{font-size:12px;padding:4px 12px}
+.langs{position:fixed;right:0;top:44%;z-index:4;display:flex;flex-direction:column;gap:4px}
+.langs button{font-size:11px;font-weight:700;width:36px;padding:8px 0;border-radius:12px 0 0 12px;opacity:.92}
+.langs:not(.open) button:not(.on){display:none}
+.sec{font:700 16px Oswald,Impact,sans-serif;text-transform:uppercase;margin:18px 0 8px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:8px}
+.opt input{width:auto;margin:0;accent-color:var(--text)}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding:14px 0}
 .ticker{margin:0 -20px;background:var(--text);color:var(--bg);white-space:nowrap;overflow:hidden;transform:rotate(-2deg);padding:5px 0;font-size:13px;letter-spacing:.15em}
 .track{display:flex;width:max-content;animation:run 22s linear infinite}
 .strip{margin:16px -14px 0;overflow:hidden}
@@ -100,9 +105,9 @@ a{color:inherit}
 </div>
 <script>
 const L = {
- uk:{see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято, ми напишемо вам.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата і доставка: напишіть нам',tick:'АРХІВНІ РЕЧІ ✦ ОДИН ЕКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
- ru:{see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят, мы напишем вам.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата и доставка: напишите нам',tick:'АРХИВНЫЕ ВЕЩИ ✦ ОДИН ЭКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
- en:{see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received, we will message you.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment and delivery: message us',tick:'ARCHIVE PIECES ✦ ONE OF ONE ✦ DROP SOON ✦'}
+ uk:{total:'Разом',contacts:'Контакти',delivery:'Доставка Новою поштою',note:'Коментар (необовʼязково)',payment:'Оплата',card:'Переказ на картку',cod:'При отриманні',see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято, ми напишемо вам.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата і доставка: напишіть нам',tick:'АРХІВНІ РЕЧІ ✦ ОДИН ЕКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
+ ru:{total:'Итого',contacts:'Контакты',delivery:'Доставка Новой почтой',note:'Комментарий (необязательно)',payment:'Оплата',card:'Перевод на карту',cod:'При получении',see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят, мы напишем вам.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата и доставка: напишите нам',tick:'АРХИВНЫЕ ВЕЩИ ✦ ОДИН ЭКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
+ en:{total:'Total',contacts:'Contacts',delivery:'Nova Poshta delivery',note:'Comment (optional)',payment:'Payment',card:'Card transfer',cod:'Pay on delivery',see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received, we will message you.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment and delivery: message us',tick:'ARCHIVE PIECES ✦ ONE OF ONE ✦ DROP SOON ✦'}
 };
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -114,6 +119,8 @@ if(!L[lang]) lang = 'uk';
 let items = [], cat = 'all', cart = load('cart',[]), fav = load('fav',[]), sort = 0, tab = 'home', opened = null;
 const t = k => L[lang][k];
 const num = p => lang==='en' ? p.priceUsd : p.priceUah;
+const money = v => lang==='en' ? '$' + (v ?? '?') : (v ?? '?') + ' ₴';
+const total = l => money(l.some(p=>num(p)==null) ? null : l.reduce((s,p)=>s+num(p),0));
 const price = p => lang==='en' ? '$' + (p.priceUsd ?? '?') : (p.priceUah ?? '?') + ' ₴';
 const photo = p => `<div class="ph">${p.img?`<img src="${p.img}" alt="">`:'<span>?</span>'}</div>`;
 const card = p => `<article class="card" data-id="${p.id}">${photo(p)}<span class="tag">DROP</span><button class="heart" data-fav="${p.id}">${fav.includes(p.id)?'♥':'♡'}</button><h3>${p.title}</h3><div class="muted">${t('size')}: ${p.size}</div><div class="price">${price(p)}</div></article>`;
@@ -160,7 +167,7 @@ function sheet(){
   }
   const list = items.filter(p=>cart.includes(p.id));
   el.innerHTML = `${back}<h1>${t('cart')}</h1>` + list.map(p=>`<div class="row"><span>${p.title}<br><span class="muted">${price(p)}</span></span><button data-del="${p.id}">✕</button></div>`).join('') +
-  (list.length ? `<form id="f" style="margin-top:14px"><input name="name" placeholder="${t('name')}" required maxlength="80"><input name="phone" type="tel" placeholder="${t('phone')}" required maxlength="20"><input name="address" placeholder="${t('addr')}" required maxlength="150"><button class="main full">${t('order')}</button><p id="msg" class="muted"></p></form>` : `<p class="muted">${t('empty')}</p>`);
+  (list.length ? `<div class="total"><span>${t('total')}</span><span>${total(list)}</span></div><form id="f"><p class="sec">${t('contacts')}</p><input name="name" placeholder="${t('name')}" autocomplete="name" required maxlength="80"><input name="phone" type="tel" placeholder="${t('phone')}" autocomplete="tel" required maxlength="20"><p class="sec">${t('delivery')}</p><input name="address" placeholder="${t('addr')}" required maxlength="150"><input name="note" placeholder="${t('note')}" maxlength="150"><p class="sec">${t('payment')}</p><label class="opt"><input type="radio" name="pay" value="card" checked>💳 ${t('card')}</label><label class="opt"><input type="radio" name="pay" value="cod">📦 ${t('cod')}</label><button class="main full">${t('order')}</button><p id="msg" class="muted"></p></form>` : `<p class="muted">${t('empty')}</p>`);
 }
 function go(next){
   if(next==='cart'){ tab='cart'; opened={cart:true} } else { tab=next; opened=null }
@@ -173,7 +180,7 @@ document.addEventListener('click', e=>{
   const d = el.dataset;
   if(d.fav) fav = fav.includes(d.fav) ? fav.filter(i=>i!==d.fav) : [...fav,d.fav];
   else if(d.tab) return go(d.tab);
-  else if(d.lang){ lang=d.lang; save('lang',lang); sheet() }
+  else if(d.lang){ const box=$('.langs'); if(!box.classList.contains('open')){ box.classList.add('open'); return } box.classList.remove('open'); lang=d.lang; save('lang',lang) }
   else if(d.view){ $('#grid').classList.toggle('one',d.view==='1'); $$('[data-view]').forEach(b=>b.classList.toggle('on',b===el)) }
   else if(el.id==='theme') save('light',document.body.classList.toggle('light'));
   else if(el.id==='sort') sort=(sort+1)%3;
