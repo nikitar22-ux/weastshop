@@ -70,6 +70,18 @@ input{width:100%;background:var(--card);border:1px solid var(--line);border-radi
 #tabs svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 #count{position:absolute;top:-4px;left:55%;background:#e33;color:#fff;border-radius:10px;font-size:10px;padding:0 6px}
 a{color:inherit}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.box h2{font-size:20px;margin-bottom:8px}
+.box p{margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px}
+.steps b{display:block;font-size:26px}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+#ball{width:110px;height:110px;margin:12px auto;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:44px;background:radial-gradient(circle at 30% 30%,#555,#000 70%);color:#fff;border:1px solid var(--line)}
+.shake{animation:shake .7s}
+.bit{position:fixed;top:-20px;z-index:8;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes shake{20%{transform:translateX(-12px) rotate(-14deg)}40%{transform:translateX(12px) rotate(14deg)}60%{transform:translateX(-8px) rotate(-8deg)}80%{transform:translateX(8px) rotate(8deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @keyframes run{to{transform:translateX(-50%)}}
 @keyframes zoom{to{transform:scale(1.15)}}
 @keyframes float{50%{transform:translateY(-7px)}}
@@ -93,6 +105,7 @@ a{color:inherit}
   <nav id="cats"></nav>
   <main id="grid" class="grid"></main>
 </section>
+<section id="extra" hidden></section>
 <section id="page" hidden></section>
 <div id="sheet" hidden></div>
 <div id="bar" hidden><button class="main" id="openCart"></button></div>
@@ -105,9 +118,9 @@ a{color:inherit}
 </div>
 <script>
 const L = {
- uk:{total:'Разом',contacts:'Контакти',delivery:'Доставка Новою поштою',note:'Коментар (необовʼязково)',payment:'Оплата',card:'Переказ на картку',cod:'При отриманні',see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято, ми напишемо вам.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата і доставка: напишіть нам',tick:'АРХІВНІ РЕЧІ ✦ ОДИН ЕКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
- ru:{total:'Итого',contacts:'Контакты',delivery:'Доставка Новой почтой',note:'Комментарий (необязательно)',payment:'Оплата',card:'Перевод на карту',cod:'При получении',see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят, мы напишем вам.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата и доставка: напишите нам',tick:'АРХИВНЫЕ ВЕЩИ ✦ ОДИН ЭКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
- en:{total:'Total',contacts:'Contacts',delivery:'Nova Poshta delivery',note:'Comment (optional)',payment:'Payment',card:'Card transfer',cod:'Pay on delivery',see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received, we will message you.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment and delivery: message us',tick:'ARCHIVE PIECES ✦ ONE OF ONE ✦ DROP SOON ✦'}
+ uk:{about:'Про нас',aboutText:'Weastshop — невеликий архів речей з характером: деним, куртки та знахідки, які не повторюються.',how:'Як замовити',h1:'Обери річ',h2:'Залиш контакти',h3:'Отримай на пошті',ball:'Яка річ твоя сьогодні?',spin:'Крутнути',answers:['Широкі джинси. Без варіантів.','Куртка. Образ вже готовий.','Щось із потертостями.','Темний деним.','Бери те, на що дивишся вдруге.','Сьогодні твій день для «?»'],care:'Догляд за денімом',c1:'Пери рідше, навиворіт, у холодній воді.',c2:'Суши природно, не в сушарці.',c3:'Дірки та потертості не тягни під час прання.',faq:'Питання',q1:'Як дізнатися свій розмір?',a1:'Поклади свої улюблені джинси рівно й заміряй пояс, довжину та ширину низу. Порівняй із замірами речі.',q2:'Як оплатити?',a2:'Переказом на картку або при отриманні.',q3:'Коли новий дроп?',a3:'Поки що секрет 🤫 Стеж за оновленнями.',tap:'Натисни на лого 👀',total:'Разом',contacts:'Контакти',delivery:'Доставка Новою поштою',note:'Коментар (необовʼязково)',payment:'Оплата',card:'Переказ на картку',cod:'При отриманні',see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято, ми напишемо вам.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата і доставка: напишіть нам',tick:'АРХІВНІ РЕЧІ ✦ ОДИН ЕКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
+ ru:{about:'О нас',aboutText:'Weastshop — небольшой архив вещей с характером: деним, куртки и находки, которые не повторяются.',how:'Как заказать',h1:'Выбери вещь',h2:'Оставь контакты',h3:'Забери на почте',ball:'Какая вещь твоя сегодня?',spin:'Крутнуть',answers:['Широкие джинсы. Без вариантов.','Куртка. Образ уже готов.','Что-то с потёртостями.','Тёмный деним.','Бери то, на что смотришь второй раз.','Сегодня твой день для «?»'],care:'Уход за денимом',c1:'Стирай реже, наизнанку, в холодной воде.',c2:'Суши естественно, не в сушилке.',c3:'Не растягивай дырки и потёртости при стирке.',faq:'Вопросы',q1:'Как узнать свой размер?',a1:'Разложи любимые джинсы и замерь пояс, длину и ширину низа. Сравни с замерами вещи.',q2:'Как оплатить?',a2:'Переводом на карту или при получении.',q3:'Когда новый дроп?',a3:'Пока секрет 🤫 Следи за обновлениями.',tap:'Нажми на лого 👀',total:'Итого',contacts:'Контакты',delivery:'Доставка Новой почтой',note:'Комментарий (необязательно)',payment:'Оплата',card:'Перевод на карту',cod:'При получении',see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят, мы напишем вам.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата и доставка: напишите нам',tick:'АРХИВНЫЕ ВЕЩИ ✦ ОДИН ЭКЗЕМПЛЯР ✦ СКОРО ДРОП ✦'},
+ en:{about:'About',aboutText:'Weastshop is a small archive of pieces with character: denim, jackets and finds that do not repeat.',how:'How to order',h1:'Pick a piece',h2:'Leave your contacts',h3:'Collect at the post office',ball:'Which piece is yours today?',spin:'Spin',answers:['Wide jeans. No debate.','A jacket. Outfit done.','Something distressed.','Dark denim.','Take the one you look at twice.','Today is your day for a “?”'],care:'Denim care',c1:'Wash rarely, inside out, in cold water.',c2:'Air dry, skip the dryer.',c3:'Do not pull on rips and worn spots while washing.',faq:'Questions',q1:'How do I find my size?',a1:'Lay your favourite jeans flat and measure the waist, length and leg opening. Compare with the item.',q2:'How do I pay?',a2:'Card transfer or pay on delivery.',q3:'When is the next drop?',a3:'Still a secret 🤫 Watch for updates.',tap:'Tap the logo 👀',total:'Total',contacts:'Contacts',delivery:'Nova Poshta delivery',note:'Comment (optional)',payment:'Payment',card:'Card transfer',cod:'Pay on delivery',see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received, we will message you.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment and delivery: message us',tick:'ARCHIVE PIECES ✦ ONE OF ONE ✦ DROP SOON ✦'}
 };
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -134,6 +147,8 @@ function render(){
   $('#ticker').innerHTML = `<span>${(t('tick')+' ').repeat(3)}</span>`.repeat(2);
   const inShop = ['home','catalog','search'].includes(tab);
   $('#home').hidden = tab!=='home'; $('#shop').hidden = !inShop; $('#page').hidden = inShop || tab==='cart';
+  $('#extra').hidden = tab!=='home';
+  if(tab==='home' && $('#extra').dataset.built!==lang){ extra(); $('#extra').dataset.built=lang }
   $('#title').textContent = t(tab==='home'?'news':tab) || '';
   $('#q').hidden = tab!=='search'; $('#q').placeholder = t('find');
   $('#cats').innerHTML = ['all',...new Set(items.map(p=>p.cat))].map(c=>`<button class="${c===cat?'on':''}" data-cat="${c}">${t(c)||c}</button>`).join('');
@@ -153,6 +168,29 @@ function render(){
   if(tab==='fav') $('#page').innerHTML = `<h1>${t('fav')}</h1><div class="grid">${items.filter(p=>fav.includes(p.id)).map(card).join('')}</div>${fav.length?'':`<p class="muted">${t('empty')}</p>`}`;
   if(tab==='orders') $('#page').innerHTML = `<h1>${t('orders')}</h1>` + (load('orders',[]).map(o=>`<div class="row"><span>${o.titles.join(', ')}</span><span class="muted">${o.date}</span></div>`).join('') || `<p class="muted">${t('empty')}</p>`);
 }
+function extra(){
+  $('#extra').innerHTML = `<div class="box"><h2>${t('how')}</h2><div class="steps">${['👖','✍️','📦'].map((i,n)=>`<div><b>${i}</b>${t('h'+(n+1))}</div>`).join('')}</div></div>
+  <div class="box" style="text-align:center"><h2>${t('ball')}</h2><div id="ball">?</div><p id="answer" class="muted">&nbsp;</p><button class="main" id="spin">${t('spin')}</button></div>
+  <div class="box"><h2>${t('care')}</h2><p>🧊 ${t('c1')}</p><p>🌬 ${t('c2')}</p><p>🪡 ${t('c3')}</p></div>
+  <div class="box"><h2>${t('faq')}</h2>${[1,2,3].map(n=>`<details><summary>${t('q'+n)}</summary><p>${t('a'+n)}</p></details>`).join('')}</div>
+  <div class="box"><h2>${t('about')}</h2><p>${t('aboutText')}</p><p class="muted">${t('tap')}</p></div>`;
+}
+const buzz = () => { try{ tg.HapticFeedback.impactOccurred('medium') }catch{} };
+document.addEventListener('click', e=>{
+  if(e.target.id==='spin'){
+    const ball=$('#ball'); ball.classList.remove('shake'); void ball.offsetWidth; ball.classList.add('shake'); buzz();
+    $('#answer').textContent='…';
+    setTimeout(()=>{ const a=t('answers'); $('#answer').textContent=a[Math.floor(Math.random()*a.length)]; buzz() },700);
+  }
+  if(e.target.classList.contains('logo')){
+    buzz();
+    for(let i=0;i<30;i++){
+      const b=document.createElement('span'); b.className='bit'; b.textContent=['👖','🧥','✦','🖤'][i%4];
+      b.style.left=Math.random()*95+'vw'; b.style.animationDelay=Math.random()*.6+'s'; b.style.fontSize=14+Math.random()*18+'px';
+      b.onanimationend=()=>b.remove(); document.body.append(b);
+    }
+  }
+});
 // Шторка товару і кошика. Нижнє меню лишається доступним.
 function sheet(){
   const el = $('#sheet');
