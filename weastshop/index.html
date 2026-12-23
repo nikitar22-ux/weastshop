@@ -55,8 +55,9 @@ body.sub{padding-top:40px}
 .strip{margin:16px -14px 0;overflow:hidden}
 .strip .track{gap:12px;padding:8px 6px;animation-duration:24s}
 .strip.back .track{animation-direction:reverse;animation-duration:30s}
-.strip img{width:110px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#000;transform:rotate(-3deg)}
-.strip img:nth-child(even){transform:rotate(3deg) translateY(6px)}
+.mini{width:110px;flex:none;cursor:pointer;border-radius:12px;border:1px solid var(--line);overflow:hidden;transform:rotate(-3deg)}
+.mini .ph{width:100%;height:140px;aspect-ratio:auto;border-radius:0}
+.mini:nth-child(even){transform:rotate(3deg) translateY(6px)}
 .tools{display:flex;gap:8px;margin-bottom:12px}
 .tools .gap{flex:1}
 nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
@@ -273,12 +274,14 @@ $('#sheet').addEventListener('submit', async e=>{
 });
 $('#q').addEventListener('input',render);
 document.body.classList.toggle('light', load('light',false));
-const pics = ['wrangler','levis-506','we-jacket','ripped','banner','avatar'];
-const strip = a => a.map(n=>`<img src="/img/${n}.jpg" alt="">`).join('').repeat(2);
-$('#strip1').innerHTML = strip(pics);
-$('#strip2').innerHTML = strip([...pics].reverse());
+// Стрічки показують тільки те, що є в наявності (products.json без "sold")
+function strips(){
+  const fill = list => { if(!list.length) return ''; const row=[]; while(row.length<6) row.push(...list); return row.map(p=>`<div class="mini" data-id="${p.id}">${photo(p)}</div>`).join('').repeat(2) };
+  $('#strip1').innerHTML = fill(items);
+  $('#strip2').innerHTML = fill([...items].reverse());
+}
 render();
-fetch('/products.json').then(r=>r.json()).then(d=>{ items=d; cart=cart.filter(i=>d.some(p=>p.id===i)); fav=fav.filter(i=>d.some(p=>p.id===i)); render() });
+fetch('/products.json').then(r=>r.json()).then(all=>{ const d=all.filter(p=>!p.sold); items=d; cart=cart.filter(i=>d.some(p=>p.id===i)); fav=fav.filter(i=>d.some(p=>p.id===i)); strips(); render() });
 </script>
 </body>
 </html>

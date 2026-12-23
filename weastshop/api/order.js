@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   const { initData = '', ids = [], name, phone, address, note, lang } = req.body || {};
   const user = checkInitData(initData);
   if (!user) return res.status(401).end();
-  const items = products.filter(p => Array.isArray(ids) && ids.includes(p.id));
+  const items = products.filter(p => !p.sold && Array.isArray(ids) && ids.includes(p.id));
   if (!items.length || !name || !phone || !address) return res.status(400).end();
   // Суму рахує сервер. 0 означає, що ціни ще не вказані.
   const amount = items.some(p => p.priceUah == null) ? 0 : items.reduce((s, p) => s + p.priceUah, 0);
