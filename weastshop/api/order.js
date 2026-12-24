@@ -1,12 +1,12 @@
 const { call, checkInitData } = require('./_tg');
 const { makeCode } = require('./_pay');
-const products = require('../products.json');
+const { getItems } = require('./_items');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   const { initData = '', ids = [], name, phone, address, note, lang } = req.body || {};
   const user = checkInitData(initData);
   if (!user) return res.status(401).end();
-  const items = products.filter(p => !p.sold && Array.isArray(ids) && ids.includes(p.id));
+  const items = (await getItems()).filter(p => Array.isArray(ids) && ids.includes(p.id));
   if (!items.length || !name || !phone || !address) return res.status(400).end();
   // Суму рахує сервер. 0 означає, що ціни ще не вказані.
   const amount = items.some(p => p.priceUah == null) ? 0 : items.reduce((s, p) => s + p.priceUah, 0);

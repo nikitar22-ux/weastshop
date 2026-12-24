@@ -4,7 +4,7 @@ const { monoKey } = require('./_pay');
 module.exports = async (req, res) => {
   try {
     const url = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-    await call('setWebhook', { url: `${url}/api/bot`, secret_token: secret(), allowed_updates: ['message'] });
+    await call('setWebhook', { url: `${url}/api/bot`, secret_token: secret(), allowed_updates: ['message'], max_connections: 1 });
     await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Каталог', web_app: { url } } });
     const form = new FormData();
     form.append('photo', JSON.stringify({ type: 'static', photo: 'attach://file' }));

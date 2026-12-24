@@ -1,4 +1,5 @@
 const { call, secret } = require('./_tg');
+const { admin } = require('./_admin');
 module.exports = async (req, res) => {
   if (req.headers['x-telegram-bot-api-secret-token'] !== secret()) return res.status(401).end();
   const m = req.body?.message;
@@ -18,6 +19,13 @@ module.exports = async (req, res) => {
     });
   } else if (m?.text?.startsWith('/id')) {
     await call('sendMessage', { chat_id: m.chat.id, text: `ID цього чату: ${m.chat.id}` });
+  } else if (m && String(m.chat.id) === String(process.env.ADMIN_CHAT_ID)) {
+    try {
+      await admin(m);
+    } catch (e) {
+      console.error(e);
+      await call('sendMessage', { chat_id: m.chat.id, text: `Не вийшло: ${e.message.slice(0, 200)}\nСпробуйте надіслати ще раз.` }).catch(() => {});
+    }
   }
   res.status(200).end();
 };
