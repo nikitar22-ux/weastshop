@@ -188,19 +188,12 @@ function render(){
   if(tab==='orders') $('#page').innerHTML = `<h1>${t('orders')}</h1>` + (load('orders',[]).map(o=>`<div class="row"><span>${o.titles.join(', ')}</span><span class="muted">${o.date}</span></div>`).join('') || `<p class="muted">${t('empty')}</p>`);
 }
 function extra(){
-  $('#extra').innerHTML = `<div class="box"><h2>${t('how')}</h2><div class="steps">${['👖','✍️','📦'].map((i,n)=>`<div><b>${i}</b>${t('h'+(n+1))}</div>`).join('')}</div></div>
-  <div class="box" style="text-align:center"><h2>${t('ball')}</h2><div id="ball">?</div><p id="answer" class="muted">&nbsp;</p><button class="main" id="spin">${t('spin')}</button></div>
-  <div class="box"><h2>${t('care')}</h2><p>🧊 ${t('c1')}</p><p>🌬 ${t('c2')}</p><p>🪡 ${t('c3')}</p></div>
+  $('#extra').innerHTML = `<div class="box"><h2>${t('care')}</h2><p>🧊 ${t('c1')}</p><p>🌬 ${t('c2')}</p><p>🪡 ${t('c3')}</p></div>
   <div class="box"><h2>${t('faq')}</h2>${[1,2,3].map(n=>`<details><summary>${t('q'+n)}</summary><p>${t('a'+n)}</p></details>`).join('')}</div>
   <div class="box"><h2>${t('about')}</h2><p>${t('aboutText')}</p><p class="muted">${t('tap')}</p></div>`;
 }
 const buzz = () => { try{ tg.HapticFeedback.impactOccurred('medium') }catch{} };
 document.addEventListener('click', e=>{
-  if(e.target.id==='spin'){
-    const ball=$('#ball'); ball.classList.remove('shake'); void ball.offsetWidth; ball.classList.add('shake'); buzz();
-    $('#answer').textContent='…';
-    setTimeout(()=>{ const a=t('answers'); $('#answer').textContent=a[Math.floor(Math.random()*a.length)]; buzz() },700);
-  }
   if(e.target.classList.contains('logo')){
     buzz();
     for(let i=0;i<30;i++){
