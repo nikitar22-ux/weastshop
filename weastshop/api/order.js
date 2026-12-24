@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
   const cut = s => String(s).slice(0, 150);
   await call('sendMessage', {
     chat_id: process.env.ADMIN_CHAT_ID,
-    text: ['🆕 Замовлення ' + code,
+    text: ['Замовлення ' + code,
       ...items.map(p => `• ${p.title} (${p.id}) — ${p.priceUah ?? '?'} ₴`),
       `Разом: ${sum}`, 'Оплата: повна, переказом на картку', '',
       `Ім'я: ${cut(name)}`, `Телефон: ${cut(phone)}`, `Доставка: ${cut(address)}`,
