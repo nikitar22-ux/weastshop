@@ -138,6 +138,21 @@ details[open] p{animation:up .3s both}
 .fly{position:fixed;z-index:20;pointer-events:none;border-radius:16px;object-fit:cover;transition:all .65s cubic-bezier(.5,-.2,.7,1)}
 .skel{aspect-ratio:3/4;border-radius:18px;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 35%,var(--line) 50%,var(--card) 65%) 0 0/300% 100%;animation:shimmer 1.2s linear infinite}
 
+.sec i{background:none!important;border:1px solid var(--text);border-radius:50%!important;color:var(--text)!important}
+.f{display:block;margin-bottom:10px}
+.f>span{display:block;font-size:12px;letter-spacing:.04em;color:var(--mute);margin-bottom:5px}
+.f input{margin:0;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.more{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;background:var(--card)}
+.more[open] summary{margin-bottom:10px}
+.more input{background:var(--bg)}
+.sug{margin:-4px 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:240px;overflow:auto}
+.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:14px}
+.sug small{display:block;color:var(--mute)}
+.drop{display:block;border:1px dashed var(--mute);border-radius:16px;padding:18px;text-align:center;cursor:pointer;margin-top:4px}
+.drop img{display:block;max-width:100%;max-height:260px;margin:0 auto 10px;border-radius:10px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.copy>div{min-width:0}
 @keyframes drift{to{transform:translate(28px,28px)}}
 @keyframes zoom{to{transform:scale(1.14) translateX(-2%)}}
 @keyframes title{from{opacity:0;letter-spacing:.3em;transform:translateY(14px)}}
@@ -180,9 +195,9 @@ details[open] p{animation:up .3s both}
 </div>
 <script>
 const L = {
- uk:{reviews:'Відгуки',allRev:'Показати всі',revChan:'Канал з відгуками',soldOut:'Продано',waist:'Пояс',length:'Довжина',hem:'Вихід',shoulders:'Плечі',chest:'Пахви',sleeve:'Рукав',insole:'Устілка',condition:'Стан',tshirts:'Футболки',hoodies:'Худі та кофти',shoes:'Взуття',other:'Інше',noCard:'Реквізити надішлемо вам особисто.',comment:'Коментар до переказу',sum:'Сума',cardNo:'Картка',copy:'Копіювати',warn:'Обовʼязково вкажіть код у коментарі до переказу, інакше оплата не підтвердиться автоматично.',preD:'Переказ на картку. Накладеного платежу немає. Відправляємо Новою поштою після оплати.',preT:'Тільки повна передоплата',about:'Про нас',aboutText:'Weastshop — невеликий магазин речей з характером: деним, куртки та знахідки, які не повторюються.',how:'Як замовити',h1:'Обери річ',h2:'Залиш контакти',h3:'Отримай на пошті',ball:'Яка річ твоя сьогодні?',spin:'Крутнути',answers:['Широкі джинси. Без варіантів.','Куртка. Образ вже готовий.','Щось із потертостями.','Темний деним.','Бери те, на що дивишся вдруге.','Сьогодні твій день для «?»'],care:'Догляд за денімом',c1:'Пери рідше, навиворіт, у холодній воді.',c2:'Суши природно, не в сушарці.',c3:'Дірки та потертості не тягни під час прання.',faq:'Питання',q1:'Як дізнатися свій розмір?',a1:'Поклади свої улюблені джинси рівно й заміряй пояс, довжину та ширину низу. Порівняй із замірами речі.',q2:'Як оплатити?',a2:'Тільки повна передоплата переказом на картку. Накладеного платежу немає.',q3:'Коли новий дроп?',a3:'Поки що секрет Стеж за оновленнями.',total:'Разом',contacts:'Контакти',delivery:'Доставка Новою поштою',note:'Коментар (необовʼязково)',payment:'Оплата',card:'Переказ на картку',cod:'При отриманні',see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято. Оплата: повний переказ на картку.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата: повна передоплата на картку. Питання'},
- ru:{reviews:'Отзывы',allRev:'Показать все',revChan:'Канал с отзывами',soldOut:'Продано',waist:'Пояс',length:'Длина',hem:'Выход',shoulders:'Плечи',chest:'Пахи',sleeve:'Рукав',insole:'Стелька',condition:'Состояние',tshirts:'Футболки',hoodies:'Худи и кофты',shoes:'Обувь',other:'Другое',noCard:'Реквизиты пришлём вам лично.',comment:'Комментарий к переводу',sum:'Сумма',cardNo:'Карта',copy:'Копировать',warn:'Обязательно укажите код в комментарии к переводу, иначе оплата не подтвердится автоматически.',preD:'Перевод на карту. Наложенного платежа нет. Отправляем Новой почтой после оплаты.',preT:'Только полная предоплата',about:'О нас',aboutText:'Weastshop — небольшой магазин вещей с характером: деним, куртки и находки, которые не повторяются.',how:'Как заказать',h1:'Выбери вещь',h2:'Оставь контакты',h3:'Забери на почте',ball:'Какая вещь твоя сегодня?',spin:'Крутнуть',answers:['Широкие джинсы. Без вариантов.','Куртка. Образ уже готов.','Что-то с потёртостями.','Тёмный деним.','Бери то, на что смотришь второй раз.','Сегодня твой день для «?»'],care:'Уход за денимом',c1:'Стирай реже, наизнанку, в холодной воде.',c2:'Суши естественно, не в сушилке.',c3:'Не растягивай дырки и потёртости при стирке.',faq:'Вопросы',q1:'Как узнать свой размер?',a1:'Разложи любимые джинсы и замерь пояс, длину и ширину низа. Сравни с замерами вещи.',q2:'Как оплатить?',a2:'Только полная предоплата переводом на карту. Наложенного платежа нет.',q3:'Когда новый дроп?',a3:'Пока секрет Следи за обновлениями.',total:'Итого',contacts:'Контакты',delivery:'Доставка Новой почтой',note:'Комментарий (необязательно)',payment:'Оплата',card:'Перевод на карту',cod:'При получении',see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят. Оплата: полный перевод на карту.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата: полная предоплата на карту. Вопросы'},
- en:{reviews:'Reviews',allRev:'Show all',revChan:'Reviews channel',soldOut:'Sold out',waist:'Waist',length:'Length',hem:'Leg opening',shoulders:'Shoulders',chest:'Pit to pit',sleeve:'Sleeve',insole:'Insole',condition:'Condition',tshirts:'T-shirts',hoodies:'Hoodies',shoes:'Shoes',other:'Other',noCard:'We will send you the payment details.',comment:'Transfer comment',sum:'Amount',cardNo:'Card',copy:'Copy',warn:'Put the code in the transfer comment, otherwise the payment is not confirmed automatically.',preD:'Card transfer. No cash on delivery. We ship by Nova Poshta after payment.',preT:'Full prepayment only',about:'About',aboutText:'Weastshop is a small shop of pieces with character: denim, jackets and finds that do not repeat.',how:'How to order',h1:'Pick a piece',h2:'Leave your contacts',h3:'Collect at the post office',ball:'Which piece is yours today?',spin:'Spin',answers:['Wide jeans. No debate.','A jacket. Outfit done.','Something distressed.','Dark denim.','Take the one you look at twice.','Today is your day for a “?”'],care:'Denim care',c1:'Wash rarely, inside out, in cold water.',c2:'Air dry, skip the dryer.',c3:'Do not pull on rips and worn spots while washing.',faq:'Questions',q1:'How do I find my size?',a1:'Lay your favourite jeans flat and measure the waist, length and leg opening. Compare with the item.',q2:'How do I pay?',a2:'Full prepayment by card transfer only. No cash on delivery.',q3:'When is the next drop?',a3:'Still a secret Watch for updates.',total:'Total',contacts:'Contacts',delivery:'Nova Poshta delivery',note:'Comment (optional)',payment:'Payment',card:'Card transfer',cod:'Pay on delivery',see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received. Payment: full card transfer.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment: full prepayment by card. Questions'}
+ uk:{telegramField:'Telegram',recipient:"Отримувач",firstName:"Ім'я",lastName:"Прізвище",middleName:"По батькові, якщо є",city:"Місто",cityPh:"Почни вводити назву",branch:"Відділення Нової пошти",branchPh:"Номер або адреса",more:"Telegram і коментар — необовʼязково",payTitle:"Оплата замовлення",payHint:"Перекажіть суму на картку, зробіть скрін і прикріпіть його тут.",holder:"Отримувач платежу",attach:"Прикріпити скрін оплати",change:"Обрати інший скрін",confirm:"Надіслати замовлення",badImg:"Не вдалося відкрити це фото. Зробіть скрін і спробуйте ще раз.",gone:"Якусь річ уже продано. Перевірте кошик.",done2:"Замовлення і скрін отримали. Перевіримо оплату й напишемо вам.",reviews:'Відгуки',allRev:'Показати всі',revChan:'Канал з відгуками',soldOut:'Продано',waist:'Пояс',length:'Довжина',hem:'Вихід',shoulders:'Плечі',chest:'Пахви',sleeve:'Рукав',insole:'Устілка',condition:'Стан',tshirts:'Футболки',hoodies:'Худі та кофти',shoes:'Взуття',other:'Інше',noCard:'Реквізити надішлемо вам особисто.',comment:'Коментар до переказу',sum:'Сума',cardNo:'Картка',copy:'Копіювати',warn:'Обовʼязково вкажіть код у коментарі до переказу, інакше оплата не підтвердиться автоматично.',preD:'Переказ на картку. Накладеного платежу немає. Відправляємо Новою поштою після оплати.',preT:'Тільки повна передоплата',about:'Про нас',aboutText:'Weastshop — невеликий магазин речей з характером: деним, куртки та знахідки, які не повторюються.',how:'Як замовити',h1:'Обери річ',h2:'Залиш контакти',h3:'Отримай на пошті',ball:'Яка річ твоя сьогодні?',spin:'Крутнути',answers:['Широкі джинси. Без варіантів.','Куртка. Образ вже готовий.','Щось із потертостями.','Темний деним.','Бери те, на що дивишся вдруге.','Сьогодні твій день для «?»'],care:'Догляд за денімом',c1:'Пери рідше, навиворіт, у холодній воді.',c2:'Суши природно, не в сушарці.',c3:'Дірки та потертості не тягни під час прання.',faq:'Питання',q1:'Як дізнатися свій розмір?',a1:'Поклади свої улюблені джинси рівно й заміряй пояс, довжину та ширину низу. Порівняй із замірами речі.',q2:'Як оплатити?',a2:'Тільки повна передоплата переказом на картку. Накладеного платежу немає.',q3:'Коли новий дроп?',a3:'Поки що секрет Стеж за оновленнями.',total:'Разом',contacts:'Контакти',delivery:'Доставка Новою поштою',note:'Коментар (необовʼязково)',payment:'Оплата',card:'Переказ на картку',cod:'При отриманні',see:'Дивитись каталог →',home:'Головна',catalog:'Каталог',search:'Пошук',cart:'Кошик',profile:'Профіль',news:'Новинки',find:'Пошук речей',all:'Все',jeans:'Джинси',jackets:'Куртки',s0:'⇅ Спочатку нові',s1:'⇅ Дешевші',s2:'⇅ Дорожчі',none:'Нічого не знайдено',size:'Розмір',back:'← Назад',add:'Додати в кошик',added:'Вже в кошику',empty:'Поки порожньо',name:"Ім'я та прізвище",phone:'Телефон',addr:'Місто, відділення Нової пошти',order:'Оформити замовлення',sending:'Надсилаємо…',thanks:'Дякуємо!',done:'Замовлення прийнято. Оплата: повний переказ на картку.',fail:'Не вдалося надіслати. Відкрийте магазин через бота і спробуйте ще раз.',theme:'Темна тема',on:'Увімкнена',off:'Вимкнена',orders:'Історія замовлень',fav:'Обране',pay:'Оплата: повна передоплата на картку. Питання'},
+ ru:{telegramField:'Telegram',recipient:"Получатель",firstName:"Имя",lastName:"Фамилия",middleName:"Отчество, если есть",city:"Город",cityPh:"Начни вводить название",branch:"Отделение Новой почты",branchPh:"Номер или адрес",more:"Telegram и комментарий — необязательно",payTitle:"Оплата заказа",payHint:"Переведите сумму на карту, сделайте скрин и прикрепите его здесь.",holder:"Получатель платежа",attach:"Прикрепить скрин оплаты",change:"Выбрать другой скрин",confirm:"Отправить заказ",badImg:"Не получилось открыть это фото. Сделайте скрин и попробуйте ещё раз.",gone:"Какую-то вещь уже продали. Проверьте корзину.",done2:"Заказ и скрин получили. Проверим оплату и напишем вам.",reviews:'Отзывы',allRev:'Показать все',revChan:'Канал с отзывами',soldOut:'Продано',waist:'Пояс',length:'Длина',hem:'Выход',shoulders:'Плечи',chest:'Пахи',sleeve:'Рукав',insole:'Стелька',condition:'Состояние',tshirts:'Футболки',hoodies:'Худи и кофты',shoes:'Обувь',other:'Другое',noCard:'Реквизиты пришлём вам лично.',comment:'Комментарий к переводу',sum:'Сумма',cardNo:'Карта',copy:'Копировать',warn:'Обязательно укажите код в комментарии к переводу, иначе оплата не подтвердится автоматически.',preD:'Перевод на карту. Наложенного платежа нет. Отправляем Новой почтой после оплаты.',preT:'Только полная предоплата',about:'О нас',aboutText:'Weastshop — небольшой магазин вещей с характером: деним, куртки и находки, которые не повторяются.',how:'Как заказать',h1:'Выбери вещь',h2:'Оставь контакты',h3:'Забери на почте',ball:'Какая вещь твоя сегодня?',spin:'Крутнуть',answers:['Широкие джинсы. Без вариантов.','Куртка. Образ уже готов.','Что-то с потёртостями.','Тёмный деним.','Бери то, на что смотришь второй раз.','Сегодня твой день для «?»'],care:'Уход за денимом',c1:'Стирай реже, наизнанку, в холодной воде.',c2:'Суши естественно, не в сушилке.',c3:'Не растягивай дырки и потёртости при стирке.',faq:'Вопросы',q1:'Как узнать свой размер?',a1:'Разложи любимые джинсы и замерь пояс, длину и ширину низа. Сравни с замерами вещи.',q2:'Как оплатить?',a2:'Только полная предоплата переводом на карту. Наложенного платежа нет.',q3:'Когда новый дроп?',a3:'Пока секрет Следи за обновлениями.',total:'Итого',contacts:'Контакты',delivery:'Доставка Новой почтой',note:'Комментарий (необязательно)',payment:'Оплата',card:'Перевод на карту',cod:'При получении',see:'Смотреть каталог →',home:'Главная',catalog:'Каталог',search:'Поиск',cart:'Корзина',profile:'Профиль',news:'Новинки',find:'Поиск вещей',all:'Все',jeans:'Джинсы',jackets:'Куртки',s0:'⇅ Сначала новые',s1:'⇅ Дешевле',s2:'⇅ Дороже',none:'Ничего не найдено',size:'Размер',back:'← Назад',add:'Добавить в корзину',added:'Уже в корзине',empty:'Пока пусто',name:'Имя и фамилия',phone:'Телефон',addr:'Город, отделение Новой почты',order:'Оформить заказ',sending:'Отправляем…',thanks:'Спасибо!',done:'Заказ принят. Оплата: полный перевод на карту.',fail:'Не удалось отправить. Откройте магазин через бота и попробуйте ещё раз.',theme:'Тёмная тема',on:'Включена',off:'Выключена',orders:'История заказов',fav:'Избранное',pay:'Оплата: полная предоплата на карту. Вопросы'},
+ en:{telegramField:'Telegram',recipient:"Recipient",firstName:"First name",lastName:"Last name",middleName:"Middle name, if any",city:"City",cityPh:"Start typing",branch:"Nova Poshta branch",branchPh:"Number or address",more:"Telegram and comment — optional",payTitle:"Payment",payHint:"Transfer the amount to the card, take a screenshot and attach it here.",holder:"Card holder",attach:"Attach payment screenshot",change:"Choose another screenshot",confirm:"Send order",badImg:"Could not open this image. Take a screenshot and try again.",gone:"One of the items is already sold. Check your cart.",done2:"We received your order and screenshot. We will check the payment and message you.",reviews:'Reviews',allRev:'Show all',revChan:'Reviews channel',soldOut:'Sold out',waist:'Waist',length:'Length',hem:'Leg opening',shoulders:'Shoulders',chest:'Pit to pit',sleeve:'Sleeve',insole:'Insole',condition:'Condition',tshirts:'T-shirts',hoodies:'Hoodies',shoes:'Shoes',other:'Other',noCard:'We will send you the payment details.',comment:'Transfer comment',sum:'Amount',cardNo:'Card',copy:'Copy',warn:'Put the code in the transfer comment, otherwise the payment is not confirmed automatically.',preD:'Card transfer. No cash on delivery. We ship by Nova Poshta after payment.',preT:'Full prepayment only',about:'About',aboutText:'Weastshop is a small shop of pieces with character: denim, jackets and finds that do not repeat.',how:'How to order',h1:'Pick a piece',h2:'Leave your contacts',h3:'Collect at the post office',ball:'Which piece is yours today?',spin:'Spin',answers:['Wide jeans. No debate.','A jacket. Outfit done.','Something distressed.','Dark denim.','Take the one you look at twice.','Today is your day for a “?”'],care:'Denim care',c1:'Wash rarely, inside out, in cold water.',c2:'Air dry, skip the dryer.',c3:'Do not pull on rips and worn spots while washing.',faq:'Questions',q1:'How do I find my size?',a1:'Lay your favourite jeans flat and measure the waist, length and leg opening. Compare with the item.',q2:'How do I pay?',a2:'Full prepayment by card transfer only. No cash on delivery.',q3:'When is the next drop?',a3:'Still a secret Watch for updates.',total:'Total',contacts:'Contacts',delivery:'Nova Poshta delivery',note:'Comment (optional)',payment:'Payment',card:'Card transfer',cod:'Pay on delivery',see:'View catalog →',home:'Home',catalog:'Catalog',search:'Search',cart:'Cart',profile:'Profile',news:'New in',find:'Search items',all:'All',jeans:'Jeans',jackets:'Jackets',s0:'⇅ Newest',s1:'⇅ Cheapest',s2:'⇅ Priciest',none:'Nothing found',size:'Size',back:'← Back',add:'Add to cart',added:'In your cart',empty:'Nothing here yet',name:'Full name',phone:'Phone',addr:'City, Nova Poshta branch',order:'Place order',sending:'Sending…',thanks:'Thank you!',done:'Order received. Payment: full card transfer.',fail:'Could not send. Open the shop through the bot and try again.',theme:'Dark theme',on:'On',off:'Off',orders:'Order history',fav:'Favorites',pay:'Payment: full prepayment by card. Questions'}
 };
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -259,10 +274,8 @@ function sheet(){
   if(!opened) return;
   const back = `<button data-close>${t('back')}</button>`;
   if(opened.thanks){
-    const o = opened.thanks, row = (label,v) => `<div class="copy"><div><span class="muted">${label}</span><b>${v}</b></div><button data-copy="${v}">${t('copy')}</button></div>`;
-    el.innerHTML = `${back}<div class="check">✓</div><h1 style="text-align:center">${t('thanks')}</h1><p>${t('done')}</p>
-      ${o.card ? row(t('cardNo'),o.card) : `<p class="muted">${t('noCard')}</p>`}${row(t('sum'), o.amount ? o.amount+' ₴' : '? ₴')}${row(t('comment'),o.code)}
-      <div class="pre"><b>${t('preT')}</b>${t('warn')}</div>`;
+    const o = opened.thanks;
+    el.innerHTML = `${back}<div class="check">✓</div><h1 style="text-align:center">${t('thanks')}</h1><p style="text-align:center">${t('done2')}</p>${copyRow('№',o.code)}`;
     return;
   }
   if(opened.id){
@@ -272,14 +285,75 @@ function sheet(){
       ${p.meas?.length?`<div class="meas">${p.meas.map(m=>`<div><span class="muted">${t(m.k)}</span><b>${m.v}</b></div>`).join('')}</div>`:''}<p style="white-space:pre-line">${p.desc}</p><div class="buy"><span class="price">${price(p)}</span><button class="main" data-add="${p.id}" ${has||p.sold?'disabled':''}>${t(p.sold?'soldOut':has?'added':'add')}</button></div>`;
     return;
   }
-  const list = stock().filter(p=>cart.includes(p.id));
-  const old = $('#f'), values = old ? Object.fromEntries(new FormData(old)) : {};
-  const sec = (n,k) => `<p class="sec"><i>${n}</i>${t(k)}</p>`;
-  el.innerHTML = `${back}<h1>${t('order')}</h1>` + (list.length ? `<div class="bar3"><span class="done">${t('cart')}</span><span class="done">${t('contacts')}</span><span>${t('payment')}</span></div>` : '') +
-  list.map(p=>`<div class="item">${photo(p)}<div><b>${p.title}</b><br><span class="muted">${sizeLine(p)}</span><br>${price(p)}</div><button data-del="${p.id}">✕</button></div>`).join('') +
-  (list.length ? `<form id="f">${sec(1,'contacts')}<input name="name" placeholder="${t('name')}" autocomplete="name" required maxlength="80"><input name="phone" type="tel" placeholder="${t('phone')}" autocomplete="tel" required maxlength="20">${sec(2,'delivery')}<input name="address" placeholder="${t('addr')}" required maxlength="150"><input name="note" placeholder="${t('note')}" maxlength="150">${sec(3,'payment')}<div class="pre"><b>${t('preT')}</b>${t('preD')}</div><div class="total"><span>${t('total')}</span><span>${total(list)}</span></div><button class="main full">${t('order')}</button><p id="msg" class="muted"></p></form>` : `<p class="muted">${t('empty')}</p>`);
-  for(const [k,v] of Object.entries(values)) if($('#f')?.elements[k]) $('#f').elements[k].value = v;
+  checkout(el, back);
 }
+// Оформлення: 1) дані отримувача 2) картка і скрін оплати
+let draft = load('draft',{}), payStage = load('pay',null), receipt = '';
+const same = (a,b) => a.length===b.length && a.every(i=>b.includes(i));
+const esc2 = v => String(v ?? '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const copyRow = (label,v,copy=v) => `<div class="copy"><div><span class="muted">${label}</span><b>${esc2(v)}</b></div><button type="button" data-copy="${esc2(copy)}">${t('copy')}</button></div>`;
+const field = (name,label,{req=true,ph='',type='text',ac='off',max=80}={}) => `<label class="f"><span>${t(label)}${req?' *':''}</span><input name="${name}" type="${type}" placeholder="${ph}" autocomplete="${ac}" maxlength="${max}" value="${esc2(draft[name])}" ${req?'required':''}></label>`;
+function checkout(el, back){
+  const list = stock().filter(p=>cart.includes(p.id));
+  if(!list.length){ el.innerHTML = `${back}<h1>${t('order')}</h1><p class="muted">${t(loaded?'empty':'sending')}</p>`; return }
+  const sec = (n,k) => `<p class="sec"><i>${n}</i>${t(k)}</p>`;
+  const bar = step => `<div class="bar3"><span class="done">${t('cart')}</span><span class="done">${t('contacts')}</span><span class="${step>2?'done':''}">${t('payment')}</span></div>`;
+  if(payStage && same(payStage.ids, list.map(p=>p.id))){
+    const o = payStage;
+    el.innerHTML = `<button data-edit>${t('back')}</button><h1>${t('payTitle')}</h1>${bar(3)}<form id="pay">
+      ${o.card ? `<p>${t('payHint')}</p>${copyRow(t('cardNo'),o.card,o.card.replace(/\s/g,''))}${o.holder?`<p class="muted">${t('holder')}: ${esc2(o.holder)}</p>`:''}` : `<p class="pre">${t('noCard')}</p>`}
+      ${copyRow(t('sum'), o.amount ? o.amount+' ₴' : '? ₴', o.amount||'')}
+      ${o.card ? `${copyRow(t('comment'),o.code)}
+      <label class="drop">${receipt?`<img src="${receipt}" alt="">`:''}<span>${t(receipt?'change':'attach')}</span><input type="file" id="shot" accept="image/*"></label>` : ''}
+      <button class="main full" ${o.card&&!receipt?'disabled':''}>${t('confirm')}</button><p id="msg" class="muted"></p></form>`;
+    return;
+  }
+  el.innerHTML = `${back}<h1>${t('order')}</h1>${bar(2)}` +
+  list.map(p=>`<div class="item">${photo(p)}<div><b>${p.title}</b><br><span class="muted">${sizeLine(p)}</span><br>${price(p)}</div><button data-del="${p.id}">✕</button></div>`).join('') +
+  `<form id="f">${sec(1,'recipient')}<div class="two">${field('firstName','firstName',{ac:'given-name'})}${field('lastName','lastName',{ac:'family-name'})}</div>${field('middleName','middleName',{req:false})}${field('phone','phone',{type:'tel',ph:'+380...',ac:'tel',max:20})}
+  ${sec(2,'delivery')}${field('city','city',{ph:t('cityPh')})}<div class="sug" id="sugCity" hidden></div>${field('branch','branch',{ph:t('branchPh')})}<div class="sug" id="sugBranch" hidden></div>
+  <details class="more"><summary>${t('more')}</summary>${field('telegram','telegramField',{req:false,ph:'@'})}${field('note','note',{req:false,max:200})}</details>
+  <div class="pre"><b>${t('preT')}</b>${t('preD')}</div><div class="total"><span>${t('total')}</span><span>${total(list)}</span></div><button class="main full">${t('order')}</button><p id="msg" class="muted"></p></form>`;
+}
+// Підказки Нової пошти
+let npTimer, npSeq = 0;
+function suggest(input){
+  const isCity = input.name==='city', box = $(isCity?'#sugCity':'#sugBranch'), q = input.value.trim();
+  if(isCity) delete draft.cityRef;
+  clearTimeout(npTimer);
+  if((isCity && q.length<2) || (!isCity && !draft.cityRef)){ box.hidden = true; return }
+  const seq = ++npSeq;
+  npTimer = setTimeout(async ()=>{
+    try{
+      const r = await fetch(`/api/np?q=${encodeURIComponent(q)}${isCity?'':'&city='+encodeURIComponent(draft.cityRef)}`);
+      const d = await r.json();
+      if(seq!==npSeq || !box.isConnected) return;
+      box.innerHTML = d.map(x=>`<button type="button" data-pick="${input.name}" data-v="${esc2(x.name)}" data-ref="${esc2(x.ref)}">${esc2(x.name)}${x.area?`<small>${esc2(x.area)}</small>`:''}</button>`).join('');
+      box.hidden = !d.length;
+    }catch{ box.hidden = true }
+  }, 300);
+}
+function pick(d){
+  const form = $('#f');
+  form.elements[d.pick].value = draft[d.pick] = d.v;
+  if(d.pick==='city'){ draft.cityRef = d.ref; form.elements.branch.value = draft.branch = '' }
+  save('draft',draft); $$('.sug').forEach(b=>b.hidden=true);
+}
+// Стискаємо скрін перед відправкою
+const shrink = file => new Promise((ok,fail)=>{
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = ()=>{
+    const k = Math.min(1, 1600/Math.max(img.width,img.height)), c = document.createElement('canvas');
+    c.width = img.width*k; c.height = img.height*k; c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',.82));
+  };
+  img.onerror = fail; img.src = url;
+});
+function copyText(v){
+  const old = () => { const a = document.createElement('textarea'); a.value = v; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if(!ok) throw 0 };
+  return navigator.clipboard ? navigator.clipboard.writeText(v).catch(old) : Promise.resolve().then(old);
+}
+
 // Листання речей: кнопки ‹ › або свайп
 const siblings = p => cat===p.cat ? items.filter(i=>i.cat===p.cat) : items;
 function step(dir){
@@ -329,11 +403,13 @@ function go(next){
   render(); sheet(); scrollTo(0,0);
 }
 document.addEventListener('click', e=>{
-  const el = e.target.closest('[data-fav],[data-tab],[data-lang],[data-view],#theme,#sort,#toCat,#toRev,#moreRev,#openCart,[data-cat],[data-id],[data-add],[data-del],[data-close],[data-copy],[data-step]');
+  const el = e.target.closest('[data-fav],[data-tab],[data-lang],[data-view],#theme,#sort,#toCat,#toRev,#moreRev,#openCart,[data-cat],[data-id],[data-add],[data-del],[data-close],[data-copy],[data-step],[data-edit],[data-pick]');
   if(!el) return;
   const d = el.dataset;
   if(d.step) return step(+d.step);
-  if(d.copy){ navigator.clipboard?.writeText(d.copy).then(()=>el.textContent='✓').catch(()=>{}); return }
+  if(d.copy!==undefined){ if(d.copy) copyText(d.copy).then(()=>el.textContent='✓').catch(()=>{}); return }
+  if(d.pick) return pick(d);
+  if('edit' in d){ payStage=null; save('pay',null); receipt=''; sheet(); return }
   if(d.add || d.fav) tg?.HapticFeedback?.impactOccurred('light');
   if(d.add) fly();
   if(d.cat || d.tab || el.id==='sort') seen.clear();
@@ -356,22 +432,45 @@ document.addEventListener('click', e=>{
   render(); sheet();
   if(d.fav) $$(`[data-fav="${d.fav}"]`).forEach(h=>replay(h,'pop'));
 });
+$('#sheet').addEventListener('input', e=>{
+  const i = e.target;
+  if(!i.form || i.form.id!=='f' || !i.name) return;
+  draft[i.name] = i.value;
+  if(i.name==='city' || i.name==='branch') suggest(i);
+  save('draft',draft);
+});
+$('#sheet').addEventListener('change', async e=>{
+  if(e.target.id!=='shot' || !e.target.files[0]) return;
+  try{ receipt = await shrink(e.target.files[0]); sheet() }
+  catch{ $('#msg').textContent = t('badImg') }
+});
 $('#sheet').addEventListener('submit', async e=>{
   e.preventDefault();
-  const btn = e.target.querySelector('.main'), msg = $('#msg'), ids = [...cart];
+  const btn = e.target.querySelector('.main'), msg = $('#msg'), ids = [...cart], confirm = e.target.id==='pay';
+  if(!confirm) Object.assign(draft, Object.fromEntries(new FormData(e.target)));
+  save('draft',draft);
   btn.disabled = true; msg.textContent = t('sending');
   try{
-    const r = await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?.initData||'',ids,lang,...Object.fromEntries(new FormData(e.target))})});
+    const r = await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,initData:tg?.initData||'',ids,lang,step:confirm?'confirm':'quote',receipt:confirm?receipt:undefined})});
+    if(r.status===409){ msg.textContent=t('gone'); loadItems(); return }
     if(!r.ok) throw 0;
-    save('orders',[{titles:items.filter(p=>ids.includes(p.id)).map(p=>p.title),date:new Date().toLocaleDateString('uk')},...load('orders',[])]);
-    cart=[]; opened={thanks:await r.json()}; render(); sheet(); $('#sheet').scrollTo(0,0);
+    const data = await r.json();
+    if(!confirm){ payStage = {...data, ids}; save('pay',payStage); receipt=''; sheet() }
+    else {
+      save('orders',[{titles:items.filter(p=>ids.includes(p.id)).map(p=>p.title),date:new Date().toLocaleDateString('uk')},...load('orders',[])]);
+      payStage=null; save('pay',null); receipt=''; cart=[]; opened={thanks:data}; render(); sheet();
+    }
+    $('#sheet').scrollTo(0,0);
   }catch{ btn.disabled=false; msg.textContent=t('fail') }
 });
 $('#q').addEventListener('input',render);
 document.body.classList.toggle('light', load('light',false));
 render();
 fetch('/api/reviews').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(d=>{ reviews=d; showReviews() }).catch(()=>{});
-fetch('/api/products').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(all=>{ const d=all; items=d; loaded=true; cart=cart.filter(i=>d.some(p=>p.id===i&&!p.sold)); fav=fav.filter(i=>d.some(p=>p.id===i)); render() }).catch(()=>{ loaded=true; render() });
+function loadItems(){
+  return fetch('/api/products').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(all=>{ items=all; loaded=true; cart=cart.filter(i=>all.some(p=>p.id===i&&!p.sold)); fav=fav.filter(i=>all.some(p=>p.id===i)); render(); if(opened?.cart) sheet() }).catch(()=>{ loaded=true; render() });
+}
+loadItems();
 </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Керування товарами з чату власника: фото з підписом, /list, /del_ID
 const { call } = require('./_tg');
 const { parse, isSoldWord } = require('./_post');
+const { getCard, setCard, parseCard } = require('./_card');
 const { readCatalog, writeCatalog, putPhoto, del } = require('./_items');
 
 const HELP = `Щоб додати річ, надішліть (або перешліть) фото з підписом, наприклад:
@@ -14,7 +15,8 @@ Jack and Jones straight jeans
 Перший рядок — назва. Заміри, розмір і ціну бот розпізнає сам, контакти та хештеги прибирає. Кілька фото одним альбомом теж можна.
 
 Продано: дайте відповідь «солд» на пост із фото (або на повідомлення бота).
-/list — список речей`;
+/list — список речей
+/card — номер картки для оплати`;
 
 const fileOf = m => m.photo ? m.photo[m.photo.length - 1].file_id
   : m.document?.mime_type === 'image/jpeg' ? m.document.file_id : null;
@@ -31,6 +33,19 @@ async function admin(m) {
   const text = m.text || '';
 
   if (text.startsWith('/help') || text.startsWith('/add')) return say(HELP);
+
+  const cardCmd = text.match(/^\/(?:card|karta|карта|картка)(?:@\w+)?(?![\p{L}\d])([\s\S]*)$/iu);
+  if (cardCmd) {
+    const how = 'Щоб змінити, напишіть: /card і номер, за бажанням імʼя отримувача. Наприклад:\n/card 0000 0000 0000 0000 Микита Р.';
+    if (!cardCmd[1].trim()) {
+      const { card, holder } = await getCard();
+      return say(card ? `Зараз покупці бачать:\n${card}\n${holder}\n\n${how}` : `Картку ще не додано.\n\n${how}`);
+    }
+    const data = parseCard(cardCmd[1]);
+    if (!data) return say('Схоже, номер із помилкою. Перевірте цифри.\n\n' + how);
+    await setCard(data);
+    return say(`Збережено. Покупці тепер бачать:\n${data.card}\n${data.holder}`);
+  }
 
   if (text.startsWith('/list')) {
     const { items } = await readCatalog();

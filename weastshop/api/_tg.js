@@ -21,3 +21,15 @@ function checkInitData(initData) {
   return JSON.parse(p.get('user') || 'null');
 }
 module.exports = { call, secret, checkInitData };
+
+// Фото з памʼяті (скрін оплати) надсилаємо напряму, ніде не зберігаючи
+async function sendPhotoFile(chatId, buffer, caption) {
+  const form = new FormData();
+  form.set('chat_id', String(chatId));
+  form.set('caption', caption);
+  form.set('photo', new Blob([buffer], { type: 'image/jpeg' }), 'receipt.jpg');
+  const j = await (await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, { method: 'POST', body: form })).json();
+  if (!j.ok) throw new Error(`sendPhoto: ${j.description}`);
+  return j.result;
+}
+module.exports.sendPhotoFile = sendPhotoFile;
