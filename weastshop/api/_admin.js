@@ -1,17 +1,20 @@
 // Керування товарами з чату власника: фото з підписом, /list, /del_ID
 const { call } = require('./_tg');
-const { parse } = require('./_post');
+const { parse, isSoldWord } = require('./_post');
 const { readCatalog, writeCatalog, putPhoto, del } = require('./_items');
 
 const HELP = `Щоб додати річ, надішліть (або перешліть) фото з підписом, наприклад:
 
-Куртка Carhartt
-Розмір: L
-Ціна: 1800 грн / 45$
-Стан 9/10, без дефектів
+Jack and Jones straight jeans
+пояс 42-43
+длина 111
+выход 22
+1200 грн
 
-Перший рядок — назва. Кілька фото одним альбомом теж можна.
-/list — список речей і видалення`;
+Перший рядок — назва. Заміри, розмір і ціну бот розпізнає сам, контакти та хештеги прибирає. Кілька фото одним альбомом теж можна.
+
+Продано: дайте відповідь «солд» на пост із фото (або на повідомлення бота).
+/list — список речей`;
 
 const fileOf = m => m.photo ? m.photo[m.photo.length - 1].file_id
   : m.document?.mime_type === 'image/jpeg' ? m.document.file_id : null;
@@ -32,20 +35,33 @@ async function admin(m) {
   if (text.startsWith('/list')) {
     const { items } = await readCatalog();
     if (!items.length) return say('Поки що жодної речі.\n\n' + HELP);
-    const rows = items.map(p => `${p.title} — ${p.priceUah ?? '?'} ₴\nвидалити: /del_${p.id}`);
-    for (let i = 0; i < rows.length; i += 30) await say(rows.slice(i, i + 30).join('\n\n'));
+    const rows = items.map(p => `${p.sold ? '[СОЛД] ' : ''}${p.title} — ${p.priceUah ?? '?'} ₴\n${p.sold ? 'повернути: /return_' : 'продано: /sold_'}${p.id}\nвидалити: /del_${p.id}`);
+    for (let i = 0; i < rows.length; i += 25) await say(rows.slice(i, i + 25).join('\n\n'));
     return;
   }
 
-  const rm = text.match(/^\/del[_ ]+(\w+)/);
-  if (rm) {
+  // Команда /sold_ID, /return_ID, /del_ID або відповідь «солд» на пост чи повідомлення бота
+  let [, action, target] = text.match(/^\/(del|sold|return)[_ ]+(\w+)/) || [];
+  const reply = m.reply_to_message;
+  if (!action && isSoldWord(text)) {
+    action = 'sold';
+    target = reply?.text?.match(/\/(?:del|sold|return)_(\w+)/)?.[1]
+      || (reply?.photo && 'p' + (reply.media_group_id || reply.message_id));
+    if (!target) return say('Дайте відповідь «солд» на фото речі або виберіть її в /list');
+  }
+  if (action) {
     const catalog = await readCatalog();
-    const item = catalog.items.find(p => p.id === rm[1]);
-    if (!item) return say('Такої речі вже немає. /list');
-    catalog.items = catalog.items.filter(p => p !== item);
+    const item = catalog.items.find(p => p.id === target);
+    if (!item) return say('Такої речі не знайшов. /list');
+    if (action === 'del') {
+      catalog.items = catalog.items.filter(p => p !== item);
+      await writeCatalog(catalog);
+      await del(item.imgs).catch(() => {});
+      return say(`Видалено з сайту: ${item.title}`);
+    }
+    item.sold = action === 'sold';
     await writeCatalog(catalog);
-    await del(item.imgs).catch(() => {});
-    return say(`Видалено з сайту: ${item.title}`);
+    return say(item.sold ? `Солд: ${item.title}\nПовернути в наявність: /return_${item.id}` : `Знову в наявності: ${item.title}\nПродано: /sold_${item.id}`);
   }
 
   const fileId = fileOf(m);
@@ -69,6 +85,15 @@ async function admin(m) {
   if (m.caption) {
     const data = parse(m.caption);
     if (!data.title) return say('У підписі немає назви.\n\n' + HELP);
+    // Переслали пост «солд» про річ, яка вже є на сайті: позначаємо її, а не дублюємо
+    const same = data.sold && catalog.items.find(p => !p.sold && p.id !== id && p.title.toLowerCase() === data.title.toLowerCase());
+    if (same) {
+      same.sold = true;
+      delete catalog.extra[id];
+      await writeCatalog(catalog);
+      await del(imgs).catch(() => {});
+      return say(`Солд: ${same.title}\nПовернути в наявність: /return_${same.id}`);
+    }
     // Головним стає фото з підписом
     const list = [url, ...imgs.filter(u => u !== url)];
     added = { id, ...data, img: url, imgs: list };
@@ -84,12 +109,13 @@ async function admin(m) {
   if (added) {
     const warn = [];
     if (added.priceUah == null) warn.push('не бачу ціну в гривнях (напишіть, наприклад, «1800 грн»)');
-    if (added.priceUsd == null) warn.push('немає ціни в доларах — англійською буде ціна в гривнях');
-    await say([`Додано на сайт: ${added.title}`,
+    const names = { waist: 'пояс', length: 'довжина', hem: 'вихід', shoulders: 'плечі', chest: 'пахви', sleeve: 'рукав', insole: 'устілка', condition: 'стан' };
+    await say([`Додано ${added.sold ? 'в солд' : 'на сайт'}: ${added.title}`,
       `Ціна: ${added.priceUah ?? '?'} ₴${added.priceUsd != null ? ' / $' + added.priceUsd : ''}`,
-      `Розмір: ${added.size}`,
+      ...(added.size !== '—' ? [`Розмір: ${added.size}`] : []),
+      ...added.meas.map(x => `${names[x.k]}: ${x.v}`),
       ...(warn.length ? ['', 'Увага: ' + warn.join('; ') + '.'] : []),
-      '', `Видалити: /del_${id}`].join('\n'));
+      '', added.sold ? `Повернути в наявність: /return_${id}` : `Продано: /sold_${id}`, `Видалити: /del_${id}`].join('\n'));
   }
 }
 module.exports = { admin };

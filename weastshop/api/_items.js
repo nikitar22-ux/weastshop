@@ -1,6 +1,7 @@
 // Каталог товарів, доданих через бота. Лежить одним файлом catalog.json у Vercel Blob.
 const { get, put, del } = require('@vercel/blob');
 const base = require('../products.json');
+const { tidy } = require('./_post');
 
 const FILE = 'catalog.json';
 
@@ -17,7 +18,9 @@ const writeCatalog = catalog => put(FILE, JSON.stringify(catalog), {
 
 async function getItems() {
   const { items } = await readCatalog();
-  return [...items, ...base].filter(p => !p.sold);
+  // Спочатку те, що в наявності, далі продане
+  const all = [...items, ...base].map(tidy);
+  return [...all.filter(p => !p.sold), ...all.filter(p => p.sold)];
 }
 
 const putPhoto = async (name, data) =>
