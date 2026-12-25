@@ -51,7 +51,8 @@ input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
 .grid.one{grid-template-columns:minmax(0,1fr)}
-.card{position:relative;cursor:pointer;display:flex;flex-direction:column;gap:5px;animation:up .4s both}
+.card{position:relative;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:transform .15s}
+.card:active{transform:scale(.97)}
 .card .ph{border-radius:18px;margin-bottom:3px}
 .card .ph,#sheet .ph{border:1px solid var(--line)}
 .card h3{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
@@ -114,6 +115,39 @@ blockquote img{display:block;width:100%;max-height:320px;object-fit:contain;bord
 #tabs svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 #count{position:absolute;top:-4px;left:55%;background:var(--accent);color:var(--on);border-radius:10px;font-size:10px;padding:0 6px;font-style:normal}
 
+/* анімації */
+body:before{inset:-28px!important;animation:drift 9s linear infinite}
+.hero{background:none!important;isolation:isolate}
+.hero:before{z-index:-1}
+.hero:after{content:"";position:absolute;inset:0;z-index:-2;background:url(/img/banner.jpg) center/cover;animation:zoom 14s ease-in-out infinite alternate}
+.hero b{animation:title .9s cubic-bezier(.2,.8,.2,1) both}
+.actions button,h1{animation:up .5s .1s both}
+.actions button+button{animation-delay:.2s}
+.actions .main,.buy .main{position:relative;overflow:hidden}
+.actions .main:after,.buy .main:not(:disabled):after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(105deg,transparent,#ffffffb0,transparent);animation:shine 3.2s ease-in-out infinite}
+nav button{animation:up .35s both}
+.wait{opacity:0}
+.in{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.heart.pop{animation:beat .45s}
+#count.pop{animation:beat .5s}
+#tabs button.on svg{animation:hop .45s}
+#bar{animation:up .3s both}
+#sheet.next>:not(.buy):not([data-close]){animation:fromR .3s both}
+#sheet.prev>:not(.buy):not([data-close]){animation:fromL .3s both}
+details[open] p{animation:up .3s both}
+.fly{position:fixed;z-index:20;pointer-events:none;border-radius:16px;object-fit:cover;transition:all .65s cubic-bezier(.5,-.2,.7,1)}
+.skel{aspect-ratio:3/4;border-radius:18px;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 35%,var(--line) 50%,var(--card) 65%) 0 0/300% 100%;animation:shimmer 1.2s linear infinite}
+
+@keyframes drift{to{transform:translate(28px,28px)}}
+@keyframes zoom{to{transform:scale(1.14) translateX(-2%)}}
+@keyframes title{from{opacity:0;letter-spacing:.3em;transform:translateY(14px)}}
+@keyframes shine{60%,100%{left:130%}}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes beat{40%{transform:scale(1.45)}}
+@keyframes hop{40%{transform:translateY(-6px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(40px)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes shimmer{to{background-position:-150% 0}}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 @keyframes pop{from{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -189,7 +223,7 @@ function render(){
   // items уже впорядковані: спочатку в наявності, далі солд
   let list = items.filter(p=>(cat==='all'||p.cat===cat) && `${p.title} ${t(p.cat)||p.cat}`.toLowerCase().includes(q));
   if(sort) list = [...list].sort((a,b)=>!!a.sold-!!b.sold || (num(a)==null?1:num(b)==null?-1:(num(a)-num(b))*(sort===1?1:-1)));
-  $('#grid').innerHTML = list.map(card).join('') || `<p class="muted">${t('none')}</p>`;
+  $('#grid').innerHTML = list.map(card).join('') || (loaded ? `<p class="muted">${t('none')}</p>` : '<div class="skel"></div>'.repeat(4));
   $('#sort').textContent = t('s'+sort);
   $('#count').hidden = !cart.length; $('#count').textContent = cart.length;
   $('#bar').hidden = !cart.length || !inShop || !!opened;
@@ -201,8 +235,9 @@ function render(){
     <p style="margin-top:26px">${t('pay')}: <a href="https://t.me/weastshopp">@weastshopp</a></p>`;
   if(tab==='fav') $('#page').innerHTML = `<h1>${t('fav')}</h1><div class="grid">${items.filter(p=>fav.includes(p.id)).map(card).join('')}</div>${fav.length?'':`<p class="muted">${t('empty')}</p>`}`;
   if(tab==='orders') $('#page').innerHTML = `<h1>${t('orders')}</h1>` + (load('orders',[]).map(o=>`<div class="row"><span>${o.titles.join(', ')}</span><span class="muted">${o.date}</span></div>`).join('') || `<p class="muted">${t('empty')}</p>`);
+  reveal();
 }
-let reviews = [], allShown = false;
+let reviews = [], allShown = false, loaded = false;
 const esc = v => String(v).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function showReviews(){
   $('#reviews').hidden = tab!=='home' || !reviews.length;
@@ -210,6 +245,7 @@ function showReviews(){
   if(!reviews.length) return;
   $('#reviews').innerHTML = `<div class="box"><h2>${t('reviews')} · ${reviews.length}</h2>${(allShown?reviews:reviews.slice(0,6)).map(r=>`<blockquote>${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:''}${esc(r.text)}</blockquote>`).join('')}
     ${!allShown&&reviews.length>6?`<button id="moreRev" class="full">${t('allRev')}</button>`:''}<p class="muted"><a href="https://t.me/weastshop11" target="_blank" rel="noopener">${t('revChan')}</a></p></div>`;
+  reveal();
 }
 function extra(){
   $('#extra').innerHTML = `<div class="box"><h2>${t('care')}</h2><p>${t('c1')}</p><p>${t('c2')}</p><p>${t('c3')}</p></div>
@@ -251,6 +287,7 @@ function step(dir){
   const list = siblings(p); if(list.length<2) return;
   opened = {id:list[(list.indexOf(p)+dir+list.length)%list.length].id};
   sheet(); $('#sheet').scrollTo(0,0);
+  replay($('#sheet'), dir>0?'next':'prev');
 }
 let touch = null;
 $('#sheet').addEventListener('touchstart', e=>{ touch = e.target.closest('.gal') || e.touches.length>1 ? null : [e.touches[0].clientX, e.touches[0].clientY] }, {passive:true});
@@ -259,6 +296,33 @@ $('#sheet').addEventListener('touchend', e=>{
   const dx = e.changedTouches[0].clientX-touch[0], dy = e.changedTouches[0].clientY-touch[1]; touch = null;
   if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1);
 });
+// Анімації
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen = new Set();
+const io = still ? null : new IntersectionObserver(list => list.filter(e=>e.isIntersecting).forEach((e,i)=>{
+  const el = e.target; io.unobserve(el); seen.add(el.dataset.k);
+  el.style.animationDelay = i*70+'ms'; el.classList.replace('wait','in');
+  el.addEventListener('animationend', ev=>{ if(ev.target===el){ el.classList.remove('in'); el.style.animationDelay='' } });
+}));
+function reveal(){
+  if(!io) return;
+  $$('.card,.box,blockquote,#page .row').forEach(el=>{
+    el.dataset.k = el.dataset.id || el.textContent.slice(0,60);
+    if(seen.has(el.dataset.k) || el.classList.contains('wait')) return;
+    el.classList.add('wait'); io.observe(el);
+  });
+}
+const replay = (el,cls) => { if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls) };
+function fly(){
+  const img = $('#sheet .ph img'), to = $('#tabs [data-tab=cart]');
+  if(still || !img || !to) return;
+  const a = img.parentElement.getBoundingClientRect(), b = to.getBoundingClientRect(), c = img.cloneNode();
+  c.className = 'fly';
+  Object.assign(c.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+  document.body.append(c); void c.offsetWidth;
+  Object.assign(c.style,{left:b.left+b.width/2-18+'px',top:b.top+'px',width:'36px',height:'44px',opacity:'.2'});
+  setTimeout(()=>{ c.remove(); replay($('#count'),'pop') },680);
+}
 function go(next){
   if(next==='cart'){ tab='cart'; opened={cart:true} } else { tab=next; opened=null }
   if(next!=='search') $('#q').value='';
@@ -270,6 +334,10 @@ document.addEventListener('click', e=>{
   const d = el.dataset;
   if(d.step) return step(+d.step);
   if(d.copy){ navigator.clipboard?.writeText(d.copy).then(()=>el.textContent='✓').catch(()=>{}); return }
+  if(d.add || d.fav) tg?.HapticFeedback?.impactOccurred('light');
+  if(d.add) fly();
+  if(d.cat || d.tab || el.id==='sort') seen.clear();
+  if(d.id) $('#sheet').classList.remove('next','prev');
   if(d.fav) fav = fav.includes(d.fav) ? fav.filter(i=>i!==d.fav) : [...fav,d.fav];
   else if(d.tab) return go(d.tab);
   else if(d.lang){ lang=d.lang; save('lang',lang) }
@@ -286,6 +354,7 @@ document.addEventListener('click', e=>{
   else if('close' in d){ if(tab==='cart') return go('home'); opened=null }
   else if(d.id) opened={id:d.id};
   render(); sheet();
+  if(d.fav) $$(`[data-fav="${d.fav}"]`).forEach(h=>replay(h,'pop'));
 });
 $('#sheet').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -302,7 +371,7 @@ $('#q').addEventListener('input',render);
 document.body.classList.toggle('light', load('light',false));
 render();
 fetch('/api/reviews').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(d=>{ reviews=d; showReviews() }).catch(()=>{});
-fetch('/api/products').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(all=>{ const d=all; items=d; cart=cart.filter(i=>d.some(p=>p.id===i&&!p.sold)); fav=fav.filter(i=>d.some(p=>p.id===i)); render() });
+fetch('/api/products').then(r=>{ if(!r.ok) throw 0; return r.json() }).then(all=>{ const d=all; items=d; loaded=true; cart=cart.filter(i=>d.some(p=>p.id===i&&!p.sold)); fav=fav.filter(i=>d.some(p=>p.id===i)); render() }).catch(()=>{ loaded=true; render() });
 </script>
 </body>
 </html>
