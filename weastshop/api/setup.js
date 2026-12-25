@@ -1,6 +1,7 @@
 // Відкрити один раз після деплою: /api/setup
 const { call, secret } = require('./_tg');
 const { monoKey } = require('./_pay');
+const { repair } = require('./_items');
 module.exports = async (req, res) => {
   try {
     const url = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
@@ -19,6 +20,8 @@ module.exports = async (req, res) => {
       });
       mono = m.ok ? ', автоперевірка оплати увімкнена' : `, monobank відповів ${m.status}: ${await m.text()}`;
     }
+    const fixed = await repair();
+    if (fixed) mono += `, повернуто фото: ${fixed}`;
     res.status(200).send(mono.slice(2) + '. ' + 'OK: бот налаштований' + (r.ok ? ', аватарка встановлена' : ', аватарку встановіть через BotFather'));
   } catch (e) {
     res.status(500).send(e.message);
