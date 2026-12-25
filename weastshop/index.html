@@ -183,6 +183,11 @@ details[open] p{animation:up .3s both}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px}
 .thumbs img{width:64px;height:80px;object-fit:contain;background:#000;border-radius:10px}
 .order .copy{margin-top:8px}
+.subnav{position:sticky;top:var(--top);z-index:4;background:var(--bg);margin:0 -14px;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.subnav>button{padding:7px 14px;font-size:13px}
+.subnav>div{display:flex;gap:6px;width:100%}
+.subnav>div button{flex:1;padding:9px 4px;font-size:12px}
+.subnav button.on{background:var(--accent);color:var(--on);font-weight:700}
 @keyframes drift{to{transform:translate(28px,28px)}}
 @keyframes zoom{to{transform:scale(1.14) translateX(-2%)}}
 @keyframes title{from{opacity:0;letter-spacing:.3em;transform:translateY(14px)}}
@@ -249,12 +254,13 @@ const sizeLine = p => { const w = p.meas?.find(m=>m.k==='waist'); return p.size 
 const card = p => `<article class="card${p.sold?' is-sold':''}" data-id="${p.id}">${photo(p)}${badge(p)}<button class="heart" data-fav="${p.id}">${fav.includes(p.id)?'♥':'♡'}</button><h3>${p.title}</h3><div class="muted">${sizeLine(p)}</div><div class="price">${price(p)}</div></article>`;
 
 function render(){
+  queueMicrotask(syncBack);
   save('cart',cart); save('fav',fav);
   document.documentElement.lang = lang;
   document.body.classList.toggle('sub', tab!=='home');
   $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $$('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
-  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===section()));
   const inShop = ['home','catalog','search'].includes(tab);
   $('#home').hidden = tab!=='home'; $('#shop').hidden = !inShop; $('#page').hidden = inShop || tab==='cart';
   $('#extra').hidden = tab!=='home';
@@ -274,9 +280,9 @@ function render(){
   $('#bar').hidden = !cart.length || !inShop || !!opened;
   $('#openCart').textContent = `${t('cart')} · ${cart.length}`;
   if(tab==='profile') $('#page').innerHTML = profilePage();
-  if(tab==='reviews') $('#page').innerHTML = reviewsPage();
-  if(tab==='fav') $('#page').innerHTML = `<h1>${t('fav')}</h1><div class="grid">${items.filter(p=>fav.includes(p.id)).map(card).join('')}</div>${fav.length?'':`<p class="muted">${t('empty')}</p>`}`;
-  if(tab==='orders') $('#page').innerHTML = ordersPage();
+  if(tab==='reviews') $('#page').innerHTML = subNav()+reviewsPage();
+  if(tab==='fav') $('#page').innerHTML = subNav()+`<h1>${t('fav')}</h1><div class="grid">${items.filter(p=>fav.includes(p.id)).map(card).join('')}</div>${fav.length?'':`<p class="muted">${t('empty')}</p>`}`;
+  if(tab==='orders') $('#page').innerHTML = subNav()+ordersPage();
   reveal();
 }
 let reviews = [], loaded = false;
@@ -329,6 +335,7 @@ function extra(){
 function sheet(){
   const el = $('#sheet');
   el.hidden = !opened;
+  syncBack();
   if(!opened) return;
   const back = `<button data-close>${t('back')}</button>`;
   if(opened.thanks){
@@ -455,15 +462,38 @@ function fly(){
   Object.assign(c.style,{left:b.left+b.width/2-18+'px',top:b.top+'px',width:'36px',height:'44px',opacity:'.2'});
   setTimeout(()=>{ c.remove(); replay($('#count'),'pop') },680);
 }
-function go(next){
+// Навігація назад: памʼятаємо, звідки прийшли, і підсвічуємо розділ, у якому людина зараз
+const MAIN = ['home','catalog','search','cart','profile'];
+let trail = [];
+const section = () => MAIN.includes(tab) ? tab : [...trail].reverse().find(x=>MAIN.includes(x.tab))?.tab || 'profile';
+function go(next, y){
+  const isBack = y!==undefined;
+  // перемикання між вкладеними сторінками не накопичує історію
+  if(!isBack && next!==tab && (MAIN.includes(tab) || MAIN.includes(next))) trail.push({tab,y:scrollY});
   if(next==='cart'){ tab='cart'; opened={cart:true} } else { tab=next; opened=null }
   if(next!=='search') $('#q').value='';
-  render(); sheet(); scrollTo(0,0);
+  seen.clear(); render(); sheet(); scrollTo(0, y||0);
 }
+function goBack(){
+  const z = $('.zoom'); if(z){ z.remove(); return }
+  if(opened && tab!=='cart'){ opened=null; render(); sheet(); return }
+  if(tab==='cart' && $('#pay')){ $('#sheet [data-edit]').click(); return }
+  if(cat!=='all' && ['home','catalog','search'].includes(tab)){ cat='all'; render(); return }
+  const prev = trail.pop();
+  go(prev?.tab || 'home', prev?.y || 0);
+}
+function syncBack(){
+  const b = tg?.BackButton; if(!tg?.initData || !b) return;
+  opened || tab!=='home' || cat!=='all' ? b.show() : b.hide();
+}
+tg?.BackButton?.onClick(goBack);
+const subNav = () => `<nav class="subnav"><button data-back>‹ ${t('back').replace(/^[←‹]\s*/,'')}</button><div>${[['reviews','reviews'],['orders','orders'],['fav','fav']].map(([id,k])=>`<button class="${tab===id?'on':''}" data-tab="${id}">${t(k)}</button>`).join('')}</div></nav>`;
 document.addEventListener('click', e=>{
-  const el = e.target.closest('[data-fav],[data-tab],[data-lang],[data-view],#theme,#sort,#toCat,#toRev,#openCart,[data-cat],[data-id],[data-add],[data-del],[data-close],[data-copy],[data-step],[data-edit],[data-pick],[data-zoom],[data-rf],[data-tg]');
+  const el = e.target.closest('[data-fav],[data-tab],[data-lang],[data-view],#theme,#sort,#toCat,#toRev,#openCart,[data-cat],[data-id],[data-add],[data-del],[data-close],[data-copy],[data-step],[data-edit],[data-pick],[data-zoom],[data-rf],[data-tg],[data-back]');
   if(!el) return;
   const d = el.dataset;
+  if('back' in d) return goBack();
+  if(el.closest('#tabs')){ trail = []; tab = d.tab; return go(d.tab) }
   if(d.step) return step(+d.step);
   if(d.copy!==undefined){ if(d.copy) copyText(d.copy).then(()=>el.textContent='✓').catch(()=>{}); return }
   if(d.pick) return pick(d);
