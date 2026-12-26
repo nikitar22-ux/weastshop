@@ -556,6 +556,17 @@ $('#sheet').addEventListener('submit', async e=>{
     $('#sheet').scrollTo(0,0);
   }catch{ btn.disabled=false; msg.textContent=t('fail') }
 });
+// Фото інколи не вантажиться з першого разу (слабкий інтернет, збій сховища): пробуємо ще кілька разів
+document.addEventListener('error', e=>{
+  const i = e.target;
+  if(i.tagName!=='IMG' || !i.src.includes('.blob.vercel-storage.com/')) return;
+  const n = +(i.dataset.retry||0)+1, src = i.src.split('?')[0];
+  i.style.visibility = 'hidden';
+  if(n>5) return;
+  i.dataset.retry = n;
+  setTimeout(()=>{ i.src = `${src}?r=${n}` }, 500*n);
+}, true);
+document.addEventListener('load', e=>{ if(e.target.tagName==='IMG') e.target.style.visibility = '' }, true);
 $('#q').addEventListener('input',render);
 document.body.classList.toggle('light', load('light',false));
 render();
