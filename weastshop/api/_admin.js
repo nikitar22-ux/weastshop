@@ -2,6 +2,7 @@
 const { call } = require('./_tg');
 const { parse, isSoldWord } = require('./_post');
 const { getCard, setCard, parseCard } = require('./_card');
+const { parseSale, setSale, clearSale } = require('./_sale');
 const { readCatalog, writeCatalog, putPhoto, del } = require('./_items');
 
 const HELP = `Щоб додати річ, надішліть (або перешліть) фото з підписом, наприклад:
@@ -16,7 +17,10 @@ Jack and Jones straight jeans
 
 Продано: дайте відповідь «солд» на пост із фото (або на повідомлення бота).
 /list — список речей
+/sale — знижки: стара ціна закреслиться, поруч буде нова
 /card — номер картки для оплати`;
+
+const priceText = p => `${p.priceUah ?? '?'} ₴${p.oldUah != null ? ` (було ${p.oldUah} ₴)` : ''}`;
 
 const fileOf = m => m.photo ? m.photo[m.photo.length - 1].file_id
   : m.document?.mime_type === 'image/jpeg' ? m.document.file_id : null;
@@ -50,9 +54,47 @@ async function admin(m) {
   if (text.startsWith('/list')) {
     const { items } = await readCatalog();
     if (!items.length) return say('Поки що жодної речі.\n\n' + HELP);
-    const rows = items.map(p => `${p.sold ? '[СОЛД] ' : ''}${p.title} — ${p.priceUah ?? '?'} ₴\n${p.sold ? 'повернути: /return_' : 'продано: /sold_'}${p.id}\nвидалити: /del_${p.id}`);
+    const rows = items.map(p => `${p.sold ? '[СОЛД] ' : ''}${p.title} — ${priceText(p)}\n${p.sold ? 'повернути: /return_' : 'продано: /sold_'}${p.id}\n${p.sold ? '' : `знижка: /sale_${p.id}\n`}видалити: /del_${p.id}`);
     for (let i = 0; i < rows.length; i += 25) await say(rows.slice(i, i + 25).join('\n\n'));
     return;
+  }
+
+  // Знижки: /sale, /sale_ID, /sale_ID 800, /sale_ID -20%, /unsale_ID або відповідь ціною на пост чи повідомлення бота
+  const saleCmd = text.match(/^\/(sale|unsale)(?:@\w+)?(?:[_ ]+(p\w+))?(?:@\w+)?(?:\s+([\s\S]+))?$/i);
+  const answered = m.reply_to_message;
+  const replyIds = [...new Set([...(answered?.text || '').matchAll(/\/(?:sale|unsale|del|sold|return)_(\w+)/g)].map(x => x[1]))];
+  const replyId = replyIds.length === 1 ? replyIds[0] : answered?.photo ? 'p' + (answered.media_group_id || answered.message_id) : null;
+  const replyValue = !saleCmd && replyId && parseSale(text);
+  if (saleCmd || replyValue) {
+    const id = saleCmd ? saleCmd[2] || replyId : replyId;
+    const off = saleCmd?.[1].toLowerCase() === 'unsale';
+    const catalog = await readCatalog();
+    if (!id) {
+      const list = catalog.items.filter(p => !p.sold && (!off || p.oldUah != null));
+      if (!list.length) return say(off ? 'Зараз немає речей зі знижкою.' : 'Немає речей у наявності.');
+      const rows = list.map(p => `${p.title} — ${priceText(p)}\n${off ? '' : `знижка: /sale_${p.id}`}${p.oldUah != null ? `${off ? '' : '\n'}прибрати знижку: /unsale_${p.id}` : ''}`);
+      for (let i = 0; i < rows.length; i += 25) await say((i ? '' : 'Виберіть річ:\n\n') + rows.slice(i, i + 25).join('\n\n'));
+      return;
+    }
+    const item = catalog.items.find(p => p.id === id);
+    if (!item) return say('Такої речі не знайшов. /sale');
+    if (off) {
+      if (!clearSale(item)) return say(`На цю річ немає знижки: ${item.title}`);
+      await writeCatalog(catalog);
+      return say(`Знижку прибрано: ${item.title}\nЦіна: ${priceText(item)}\nНова знижка: /sale_${id}`);
+    }
+    if (saleCmd && !saleCmd[3]) {
+      return call('sendMessage', {
+        chat_id: m.chat.id,
+        text: `${item.title}\nЗараз: ${priceText(item)}\n\nНадішліть у відповідь нову ціну (800) або відсоток (-20%).\n/sale_${id}`,
+        reply_markup: { force_reply: true, input_field_placeholder: '800 або -20%' }
+      });
+    }
+    const value = replyValue || parseSale(saleCmd[3]);
+    const error = value ? setSale(item, value) : 'Не зрозумів ціну. Приклад: 800 або -20%.';
+    if (error) return say(`${error}\n/sale_${id}`);
+    await writeCatalog(catalog);
+    return say(`Знижка на сайті: ${item.title}\n${item.oldUah} ₴ → ${item.priceUah} ₴\nПрибрати знижку: /unsale_${id}`);
   }
 
   // Команда /sold_ID, /return_ID, /del_ID або відповідь «солд» на пост чи повідомлення бота
@@ -130,7 +172,7 @@ async function admin(m) {
       ...(added.size !== '—' ? [`Розмір: ${added.size}`] : []),
       ...added.meas.map(x => `${names[x.k]}: ${x.v}`),
       ...(warn.length ? ['', 'Увага: ' + warn.join('; ') + '.'] : []),
-      '', added.sold ? `Повернути в наявність: /return_${id}` : `Продано: /sold_${id}`, `Видалити: /del_${id}`].join('\n'));
+      '', added.sold ? `Повернути в наявність: /return_${id}` : `Продано: /sold_${id}`, ...(added.sold ? [] : [`Знижка: /sale_${id}`]), `Видалити: /del_${id}`].join('\n'));
   }
 }
 module.exports = { admin };

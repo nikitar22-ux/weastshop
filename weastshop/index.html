@@ -62,6 +62,8 @@ input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .ph{position:relative}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .soldtag{position:absolute;left:8px;top:8px;background:#000c;border:1px solid #777;color:#fff;font:700 11px Oswald,Impact,sans-serif;letter-spacing:.12em;padding:3px 8px;border-radius:8px}
+.soldtag.off{background:var(--accent);border-color:var(--accent);color:var(--on);letter-spacing:.04em}
+.old{color:var(--mute);font-weight:500;font-size:.8em;text-decoration-thickness:1.5px}.new{white-space:nowrap}
 .is-sold .ph img{filter:grayscale(.85)}
 
 #sheet{position:fixed;left:0;right:0;top:var(--top);bottom:var(--nav);z-index:5;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-attachment:local;overflow:auto;padding:12px 14px 16px;animation:up .25s}
@@ -246,10 +248,11 @@ const t = k => L[lang][k];
 const usd = l => lang==='en' && l.every(p=>p.priceUsd!=null);
 const num = p => lang==='en' ? p.priceUsd : p.priceUah;
 const total = l => { const k = usd(l) ? 'priceUsd' : 'priceUah', v = l.some(p=>p[k]==null) ? '?' : l.reduce((s,p)=>s+p[k],0); return usd(l) ? '$'+v : v+' ₴' };
-const price = p => usd([p]) ? '$' + p.priceUsd : (p.priceUah ?? '?') + ' ₴';
+const onSale = p => !p.sold && p.oldUah!=null && p.oldUah>p.priceUah;
+const price = p => { const d = usd([p]), now = d ? '$'+p.priceUsd : (p.priceUah ?? '?')+' ₴', old = d ? p.oldUsd!=null && '$'+p.oldUsd : p.oldUah+' ₴'; return onSale(p) && old ? `<s class="old">${old}</s> <span class="new">${now}</span>` : now };
 const photo = p => `<div class="ph">${p.img?`<img src="${p.img}" alt="">`:'<span>?</span>'}</div>`;
 const stock = () => items.filter(p=>!p.sold);
-const badge = p => p.sold ? '<b class="soldtag">SOLD</b>' : '';
+const badge = p => p.sold ? '<b class="soldtag">SOLD</b>' : onSale(p) ? `<b class="soldtag off">−${Math.max(1,Math.round((1-p.priceUah/p.oldUah)*100))}%</b>` : '';
 const sizeLine = p => { const w = p.meas?.find(m=>m.k==='waist'); return p.size && p.size!=='—' ? `${t('size')}: ${p.size}` : w ? `${t('waist')}: ${w.v}` : '' };
 const card = p => `<article class="card${p.sold?' is-sold':''}" data-id="${p.id}">${photo(p)}${badge(p)}<button class="heart" data-fav="${p.id}">${fav.includes(p.id)?'♥':'♡'}</button><h3>${p.title}</h3><div class="muted">${sizeLine(p)}</div><div class="price">${price(p)}</div></article>`;
 
@@ -346,7 +349,7 @@ function sheet(){
   if(opened.id){
     const p = items.find(i=>i.id===opened.id), has = cart.includes(p.id), list = siblings(p), n = list.indexOf(p);
     const nav = list.length>1 ? `<div class="pager"><button data-step="-1">‹</button><span class="muted">${n+1} / ${list.length}</span><button data-step="1">›</button></div>` : '';
-    el.innerHTML = `${back}${p.imgs?.length>1?`<div class="gal">${p.imgs.map(u=>photo({img:u})).join('')}</div>`:photo(p)}${nav}<h2>${p.title}</h2>${p.sold?badge(p):''}<p class="muted">${sizeLine(p)}</p>
+    el.innerHTML = `${back}${p.imgs?.length>1?`<div class="gal">${p.imgs.map(u=>photo({img:u})).join('')}</div>`:photo(p)}${nav}<h2>${p.title}</h2>${badge(p)}<p class="muted">${sizeLine(p)}</p>
       ${p.meas?.length?`<div class="meas">${p.meas.map(m=>`<div><span class="muted">${t(m.k)}</span><b>${m.v}</b></div>`).join('')}</div>`:''}<p style="white-space:pre-line">${p.desc}</p><div class="buy"><span class="price">${price(p)}</span><button class="main" data-add="${p.id}" ${has||p.sold?'disabled':''}>${t(p.sold?'soldOut':has?'added':'add')}</button></div>`;
     return;
   }
