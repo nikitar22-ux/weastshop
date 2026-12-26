@@ -487,7 +487,7 @@ function syncBack(){
   opened || tab!=='home' || cat!=='all' ? b.show() : b.hide();
 }
 tg?.BackButton?.onClick(goBack);
-const subNav = () => `<nav class="subnav"><button data-back>‹ ${t('back').replace(/^[←‹]\s*/,'')}</button><div>${[['reviews','reviews'],['orders','orders'],['fav','fav']].map(([id,k])=>`<button class="${tab===id?'on':''}" data-tab="${id}">${t(k)}</button>`).join('')}</div></nav>`;
+const subNav = () => `<nav class="subnav"><button data-back>‹ ${t('back').replace(/^[←‹]\s*/,'')}</button>${tab==='reviews'?'':`<div>${[['reviews','reviews'],['orders','orders'],['fav','fav']].map(([id,k])=>`<button class="${tab===id?'on':''}" data-tab="${id}">${t(k)}</button>`).join('')}</div>`}</nav>`;
 document.addEventListener('click', e=>{
   const el = e.target.closest('[data-fav],[data-tab],[data-lang],[data-view],#theme,#sort,#toCat,#toRev,#openCart,[data-cat],[data-id],[data-add],[data-del],[data-close],[data-copy],[data-step],[data-edit],[data-pick],[data-zoom],[data-rf],[data-tg],[data-back]');
   if(!el) return;
