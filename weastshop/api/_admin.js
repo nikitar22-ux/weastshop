@@ -3,7 +3,7 @@ const { call } = require('./_tg');
 const { parse, isSoldWord } = require('./_post');
 const { getCard, setCard, parseCard } = require('./_card');
 const { parseSale, setSale, clearSale } = require('./_sale');
-const { readCatalog, writeCatalog, putPhoto, del } = require('./_items');
+const { readCatalog, writeCatalog, putPhoto, del, inOrder } = require('./_items');
 
 const HELP = `Щоб додати річ, надішліть (або перешліть) фото з підписом, наприклад:
 
@@ -151,13 +151,14 @@ async function admin(m) {
       await del(imgs).catch(() => {});
       return say(`Солд: ${same.title}\nПовернути в наявність: /return_${same.id}`);
     }
-    // Головним стає фото з підписом
-    const list = [url, ...imgs.filter(u => u !== url)];
-    added = { id, ...data, img: url, imgs: list };
+    // Обкладинка — перше фото альбому, навіть якщо підпис стоїть під іншим
+    const list = inOrder(imgs);
+    added = { id, ...data, img: list[0], imgs: list };
     catalog.items = [added, ...catalog.items.filter(p => p.id !== id)];
     delete catalog.extra[id];
   } else if (item) {
-    item.img = item.img || imgs[0];
+    item.imgs = inOrder(imgs);
+    item.img = item.imgs[0];
   } else {
     catalog.extra = Object.fromEntries([...Object.entries(catalog.extra).filter(([k]) => k !== id), [id, imgs]].slice(-10));
   }

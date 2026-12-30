@@ -6,6 +6,14 @@ const { tidy } = require('./_post');
 // Перезаписаний файл у публічному Blob до хвилини віддається старим із кешу. Тому бот
 // пише кожну версію каталогу під новим імʼям (db/...), а catalog.json лишається копією для сайту.
 const FILE = 'catalog.json';
+// Фото у тому порядку, в якому їх надіслали: номер повідомлення є в імені файлу. Перше стає обкладинкою.
+const msgNo = url => Number(String(url).match(/-(\d+)\.jpg(?:$|\?)/)?.[1] || 0);
+const inOrder = imgs => [...imgs].sort((a, b) => msgNo(a) - msgNo(b));
+const ordered = item => {
+  if (!item.imgs?.length) return item;
+  const imgs = inOrder(item.imgs);
+  return { ...item, imgs, img: imgs[0] };
+};
 const empty = () => ({ items: [], extra: {} });
 const json = async url => {
   const r = await get(url, { access: 'public' });
@@ -49,11 +57,11 @@ async function repair() {
 async function getItems() {
   const { items } = (await json(FILE)) || empty();
   // Спочатку те, що в наявності, далі продане
-  const all = [...items, ...base].map(tidy);
+  const all = [...items.map(ordered), ...base].map(tidy);
   return [...all.filter(p => !p.sold), ...all.filter(p => p.sold)];
 }
 
 const putPhoto = async (name, data) =>
   (await put(`img/${name}.jpg`, data, { access: 'public', contentType: 'image/jpeg', allowOverwrite: true })).url;
 
-module.exports = { readCatalog, writeCatalog, getItems, repair, putPhoto, del };
+module.exports = { readCatalog, writeCatalog, getItems, repair, putPhoto, del, inOrder };
